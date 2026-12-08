@@ -153,7 +153,6 @@ main { max-width: 1240px; padding: 0 24px 16px; margin: auto; }
 .masthead { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 9px; font-size: 21px; font-weight: 750; letter-spacing: -.7px; text-decoration: none; color: inherit; }
 .brand-icon { background: var(--solid-accent); color: var(--on-accent); width: 28px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-size: 27px; }
-h1 { font-size: 14px; font-weight: 500; color: var(--muted); margin: 0; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 .key-panel { padding: 12px 16px; margin-bottom: 12px; }
 .controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
@@ -235,7 +234,6 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
 @media (max-width: 760px) {
   main { padding-inline: 12px; }
   .masthead { min-height: 56px; }
-  .masthead h1 { font-size: 12px; }
   .brand { font-size: 19px; }
   .workspace { grid-template-columns: 1fr; grid-template-areas: "chords" "detail" "progressions"; }
   .detail { display: grid; grid-template-columns: minmax(0, 1fr) 150px; column-gap: 16px; align-items: center; }
@@ -251,7 +249,6 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
   .progression-info { min-width: 140px; }
 }
 @media (max-width: 440px) {
-  .masthead h1 { max-width: 95px; text-align: right; }
   .key-panel { padding-inline: 10px; }
   .tempo { font-size: 12px; }
   .mode-switch button { font-size: 13px; padding-inline: 8px; }
@@ -275,12 +272,10 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
 .theme-label { position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; white-space: nowrap; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: var(--panel); font-size: 12px; font-weight: 400; visibility: hidden; pointer-events: none; }
 .theme-swatch:hover .theme-label, .theme-swatch:focus-visible .theme-label { visibility: visible; }
 @media (max-width: 600px) {
-  .header-settings h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
   .header-settings { gap: 0; }
   .masthead { flex-wrap: wrap; gap: 8px; padding-block: 12px; }
   .header-settings { margin-left: auto; }
   .theme-setting { gap: 6px; }
-  .theme-caption { display: none; }
 }
 
 /* Reveal examples only when the progression panel itself has spare width. */
