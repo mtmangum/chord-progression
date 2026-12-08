@@ -238,10 +238,10 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
   .masthead h1 { font-size: 12px; }
   .brand { font-size: 19px; }
   .workspace { grid-template-columns: 1fr; grid-template-areas: "chords" "detail" "progressions"; }
-  .detail { display: grid; grid-template-columns: 1fr 150px; column-gap: 16px; align-items: center; }
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) 150px; column-gap: 16px; align-items: center; }
   .detail > :not(.diagram) { grid-column: 1; }
   .detail .diagram { grid-column: 2; grid-row: 1 / 7; width: 150px; }
-  .selected-heading { margin-top: 4px; }
+  .selected-heading { margin-top: 4px; flex-wrap: wrap; }
   .selected-heading h2 { font-size: 30px; }
   .detail .hint, .tuning { grid-column: 1 / -1; }
   .tuning { margin-top: 8px; padding-top: 8px; }
@@ -286,3 +286,6 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
   .song-example p { margin: 2px 0 0; }
   .song-example-note { display: inline; }
 }
+
+.position-setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+.position-setting select { min-height: 32px; padding: 4px 8px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; font: inherit; }

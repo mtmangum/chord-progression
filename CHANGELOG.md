@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.12] - 2026-12-08
+
+### Added
+
+- Auto, Low, Middle, and High fretboard-position selector in the Selected chord panel.
+- Region-aware shapes for individual chords and entire progression loops, including compact three-string triads and movable D shapes.
+- Tests for distinct positions, chord-tone correctness, and region/diagram bounds across every key.
+
+### Changed
+
+- Changing fretboard position stops playback and updates the current shape; subsequent playback uses nearby shapes in that region.
+
 ## [1.0.11] - 2026-12-08
 
 ### Added

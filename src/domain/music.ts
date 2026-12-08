@@ -1,4 +1,4 @@
-import { GuitarVoicing } from './GuitarVoicing';
+import { GuitarVoicing, type FretboardPosition } from './GuitarVoicing';
 
 export type Mode = 'major' | 'minor';
 export type Quality = 'major' | 'minor' | 'diminished';
@@ -62,10 +62,10 @@ export class MusicalKey {
 
 export class Progression {
   readonly voicings: readonly GuitarVoicing[];
-  constructor(readonly id: string, readonly label: string, readonly style: string, readonly chords: readonly Chord[]) {
-    this.voicings = GuitarVoicing.forProgression(chords);
+  constructor(readonly id: string, readonly label: string, readonly style: string, readonly chords: readonly Chord[], position: FretboardPosition = 'auto') {
+    this.voicings = GuitarVoicing.forProgression(chords, position);
   }
-  static forKey(key: MusicalKey): Progression[] {
+  static forKey(key: MusicalKey, position: FretboardPosition = 'auto'): Progression[] {
     const c = key.chords;
     const entries: [string, string, number[], boolean?][] = key.mode === 'major' ? [
       ['I – IV – V', 'Blues / rock', [0, 3, 4]],
@@ -80,6 +80,6 @@ export class Progression {
       ['i – iv – V', 'Harmonic minor · raised seventh', [0, 3, 4], true],
     ];
     return entries.map(([label, style, indices, harmonic], i) => new Progression(`progression-${i}`, label, style,
-      indices.map(index => harmonic && index === 4 ? new Chord(c[index].root, 'major', 'V') : c[index])));
+      indices.map(index => harmonic && index === 4 ? new Chord(c[index].root, 'major', 'V') : c[index]), position));
   }
 }

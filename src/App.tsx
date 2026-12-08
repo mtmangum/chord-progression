@@ -1,5 +1,6 @@
 import { MusicalKey, Progression } from './domain/music';
 import { useMemo } from 'react';
+import { fretboardPositions, type FretboardPosition } from './domain/GuitarVoicing';
 import { SongExample } from './components/SongExample';
 import { ChordDiagram } from './components/ChordDiagram';
 import { useTheme, themeOptions, type ThemePreference } from './hooks/useTheme';
@@ -7,7 +8,7 @@ import { useChordExplorer } from './hooks/useChordExplorer';
 export default function App() {
   const app = useChordExplorer();
   const theme = useTheme();
-  const progressions = useMemo(() => Progression.forKey(app.key), [app.key]);
+  const progressions = useMemo(() => Progression.forKey(app.key, app.position), [app.key, app.position]);
   return <main>
     <header className="masthead"><a className="brand" href="./" aria-label="Chord Atlas home"><span className="brand-icon" aria-hidden="true">♮</span> chord atlas</a><div className="header-settings"><h1>Guitar chord reference</h1><label className="theme-setting">Theme<select value={theme.preference} onChange={event => theme.changeTheme(event.target.value as ThemePreference)}>{themeOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></div></header>
     <section className="panel key-panel" aria-label="Key and playback settings">
@@ -19,7 +20,7 @@ export default function App() {
         <div className="chords">{app.key.chords.map(chord => <button className={`chord ${chord.quality}`} key={chord.degree} aria-pressed={chord.name === app.selected.name} onClick={() => app.inspect(chord)}><span className="degree">{chord.degree}</span><strong>{chord.name}</strong><span className="quality">{chord.quality === 'diminished' ? 'Dim.' : chord.quality}</span></button>)}</div>
         <p className="hint">Uppercase = major · lowercase = minor · ° = diminished</p>
       </section>
-    <aside className="panel detail" aria-labelledby="detail-title"><div className="eyebrow">SELECTED CHORD</div><div className="selected-heading"><h2 id="detail-title">{app.selected.name}</h2><span className={`quality-tag ${app.selected.quality}`}>{app.selected.quality}</span></div><p className="chord-notes">{app.selected.notes.map(note => note.name).join(' · ')}</p><ChordDiagram chord={app.selected} voicing={app.selectedVoicing}/><p className="fret-values"><span>Frets</span> {app.selectedVoicing.frets.map(f => f < 0 ? '×' : f).join('  ')}</p><button className="hear-button" onClick={() => app.inspect(app.selected, app.selectedVoicing)}>▶ Hear chord</button><p className="hint">○ Open string <span>× Muted string</span></p><p className="tuning">Standard tuning · E A D G B E</p></aside>
+    <aside className="panel detail" aria-labelledby="detail-title"><div className="eyebrow">SELECTED CHORD</div><label className="position-setting">Position<select value={app.position} onChange={event => app.changePosition(event.target.value as FretboardPosition)}>{fretboardPositions.map(position => <option key={position.value} value={position.value}>{position.label}</option>)}</select></label><div className="selected-heading"><h2 id="detail-title">{app.selected.name}</h2><span className={`quality-tag ${app.selected.quality}`}>{app.selected.quality}</span></div><p className="chord-notes">{app.selected.notes.map(note => note.name).join(' · ')}</p><ChordDiagram chord={app.selected} voicing={app.selectedVoicing}/><p className="fret-values"><span>Frets</span> {app.selectedVoicing.frets.map(f => f < 0 ? '×' : f).join('  ')}</p><button className="hear-button" onClick={() => app.inspect(app.selected, app.selectedVoicing)}>▶ Hear chord</button><p className="hint">○ Open string <span>× Muted string</span></p><p className="tuning">Standard tuning · E A D G B E</p></aside>
       <section className="panel progressions-panel" aria-labelledby="progression-title"><div className="section-heading"><div><h2 id="progression-title">Common progressions</h2></div></div>
         <div className="progressions">{progressions.map(progression => {
           const isPlaying = app.step?.progressionId === progression.id;

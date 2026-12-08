@@ -39,6 +39,40 @@ describe('progression guitar voicings', () => {
       expect(Math.abs(position(voicing) - position(progression.voicings[(index + 1) % 4]))).toBeLessThanOrEqual(3);
     });
   });
+  it('provides distinct low, middle, and high single-chord shapes in every key', () => {
+    for (const mode of ['major', 'minor'] as const) {
+      for (let index = 0; index < MusicalKey.count; index++) {
+        for (const chord of new MusicalKey(index, mode).chords) {
+          const shapes = ['low', 'middle', 'high'].map(region => GuitarVoicing.forChord(chord, region as 'low' | 'middle' | 'high'));
+          expect(position(shapes[0]), chord.name).toBeLessThan(position(shapes[1]));
+          expect(position(shapes[1]), chord.name).toBeLessThan(position(shapes[2]));
+        }
+      }
+    }
+  });
+  it('applies the selected region to every progression chord and retains valid triads', () => {
+    for (const region of ['low', 'middle', 'high'] as const) {
+      for (const mode of ['major', 'minor'] as const) {
+        for (let index = 0; index < MusicalKey.count; index++) {
+          for (const progression of Progression.forKey(new MusicalKey(index, mode), region)) {
+            progression.chords.forEach((chord, chordIndex) => {
+              const voicing = progression.voicings[chordIndex];
+              const [low, high] = { low: [1, 4], middle: [5, 8], high: [9, 15] }[region];
+              // Some triads have no standard shape inside the requested band; allow the nearest adjacent fret.
+              expect(position(voicing)).toBeGreaterThanOrEqual(Math.max(1, low - 1));
+              expect(position(voicing)).toBeLessThanOrEqual(high + 1);
+              for (const fret of voicing.frets.filter(fret => fret > 0)) {
+                expect(fret).toBeGreaterThanOrEqual(voicing.baseFret);
+                expect(fret).toBeLessThan(voicing.baseFret + 4);
+              }
+              expect(GuitarVoicing.candidates(chord, region).some(candidate => candidate.frets.join() === voicing.frets.join())).toBe(true);
+              expect([...new Set(voicing.midiNotes.map(note => note % 12))].sort()).toEqual(chord.notes.map(note => note.pitchClass).sort());
+            });
+          }
+        }
+      }
+    }
+  });
   it('handles empty and single-chord progressions', () => {
     expect(GuitarVoicing.forProgression([])).toEqual([]);
     const chord = new MusicalKey(0, 'major').chords[0];
