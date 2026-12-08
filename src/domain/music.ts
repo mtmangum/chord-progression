@@ -65,7 +65,7 @@ export class Progression {
     const entries: [string, string, number[], boolean?][] = key.mode === 'major' ? [
       ['I – IV – V', 'Blues / rock', [0, 3, 4]],
       ['I – V – vi – IV', 'Pop / rock', [0, 4, 5, 3]],
-      ['ii – V – I', 'Jazz', [1, 4, 0]],
+      ['ii – V – I', 'Jazz / pop', [1, 4, 0]],
       ['I – vi – IV – V', 'Classic pop', [0, 5, 3, 4]],
       ['vi – IV – I – V', 'Alternative rock', [5, 3, 0, 4]],
     ] : [

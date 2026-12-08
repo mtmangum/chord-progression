@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.10] - 2026-12-08
+
+### Added
+
+- Three sourced song examples per progression, with one chosen randomly on page load or key/mode changes.
+- Stable song selection during playback, chord inspection, tempo changes, and theme changes.
+
+### Changed
+
+- Clarified the ii–V–I style label as Jazz / pop.
+- Replaced the related minor-blues reference with examples of the natural-minor chord pattern.
+
 ## [1.0.9] - 2026-12-08
 
 ### Changed
