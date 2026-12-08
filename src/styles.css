@@ -169,8 +169,10 @@ h1 { font-size: 14px; font-weight: 500; color: var(--muted); margin: 0; }
 .keys { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
 .keys button { padding: 5px 0; font-size: 14px; }
 .keys button[aria-pressed=true] { color: var(--on-accent); background: var(--solid-accent); border-color: var(--accent); }
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 12px; align-items: start; }
-.explore { display: grid; gap: 12px; min-width: 0; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 250px; grid-template-areas: "chords detail" "progressions detail"; gap: 12px; align-items: start; }
+.chord-panel { grid-area: chords; min-width: 0; }
+.progressions-panel { grid-area: progressions; min-width: 0; }
+.detail { grid-area: detail; }
 .chord-panel, .progressions-panel { padding: 14px 16px 12px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
@@ -235,7 +237,7 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
   .masthead { min-height: 56px; }
   .masthead h1 { font-size: 12px; }
   .brand { font-size: 19px; }
-  .workspace { grid-template-columns: 1fr; }
+  .workspace { grid-template-columns: 1fr; grid-template-areas: "chords" "detail" "progressions"; }
   .detail { display: grid; grid-template-columns: 1fr 150px; column-gap: 16px; align-items: center; }
   .detail > :not(.diagram) { grid-column: 1; }
   .detail .diagram { grid-column: 2; grid-row: 1 / 7; width: 150px; }

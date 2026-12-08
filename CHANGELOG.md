@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.5] - 2026-12-08
+
+### Changed
+
+- Moved Selected chord above Common progressions on small screens, directly after the key's chord palette.
+- Matched document and keyboard navigation order to the mobile layout while preserving the desktop sidebar.
+
 ## [1.0.4] - 2026-12-08
 
 ### Changed
