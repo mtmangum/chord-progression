@@ -44,7 +44,7 @@ React uses function components and a hook to connect these objects to UI state. 
 4. Play a progression to highlight each chord and update the diagram as it sounds.
 5. Stop playback to cancel the remaining sequence and silence active voices.
 
-The header theme setting offers System, Light, and Dark. System follows live operating-system preference changes. The choice is saved in local storage; if storage is blocked, the setting still works for the current session. Theme changes preserve playback and music selections.
+The header theme setting offers System, Light, Dark (green), Slate blue, Warm amber, Soft violet, and Graphite. The four additional dark palettes apply to surfaces, text, chord diagrams, and playback highlights. Available choices and their TypeScript type are defined together in `useTheme.ts`; CSS variables define each palette. System follows live operating-system preference changes. The choice is saved in local storage; if storage is blocked, the setting still works for the current session. Theme changes preserve playback and music selections.
 
 Changing key, mode, or tempo stops playback. Changing mode retains the relative-key pairing from the original: C major switches to A natural minor. The harmonic minor progression uses a major V chord with the raised seventh; the main chord palette remains natural minor. Progressions play once rather than looping. Changing tempo starts no new playback automatically.
 

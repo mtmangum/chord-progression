@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.3] - 2026-12-08
+
+### Added
+
+- Slate blue, Warm amber, Soft violet, and Graphite dark palettes in the header theme selector.
+- Persistent selection for every palette, including matching surfaces, chord diagrams, and playback controls.
+
+### Changed
+
+- Labeled the original dark palette Dark (green) to distinguish it from the new choices.
+
 ## [1.0.2] - 2026-12-08
 
 ### Added

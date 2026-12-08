@@ -1,12 +1,25 @@
 import { useLayoutEffect, useState } from 'react';
 
-export type ThemePreference = 'system' | 'light' | 'dark';
+export const themeOptions = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark (green)' },
+  { value: 'slate-blue', label: 'Slate blue' },
+  { value: 'warm-amber', label: 'Warm amber' },
+  { value: 'soft-violet', label: 'Soft violet' },
+  { value: 'graphite', label: 'Graphite' },
+] as const;
+export type ThemePreference = typeof themeOptions[number]['value'];
+
+function isThemePreference(value: unknown): value is ThemePreference {
+  return themeOptions.some(option => option.value === value);
+}
 const storageKey = 'chord-atlas-theme';
 
 function readPreference(): ThemePreference {
   try {
     const stored = localStorage.getItem(storageKey);
-    if (stored === 'light' || stored === 'dark') return stored;
+    if (isThemePreference(stored)) return stored;
   } catch { /* The theme still works when browser storage is disabled. */ }
   return 'system';
 }
