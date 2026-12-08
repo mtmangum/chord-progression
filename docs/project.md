@@ -43,7 +43,7 @@ React uses function components and a hook to connect these objects to UI state. 
 2. The seven diatonic chords and common progressions update together.
 3. Select a chord to see its diagram, spelled triad, and fret positions and hear it.
 4. Play a progression to highlight each chord and update the diagram as it sounds.
-5. Stop playback to cancel the remaining sequence and silence active voices.
+5. The active progression’s Play button becomes Stop. Press it again to cancel the remaining sequence and silence active voices. Playing another row replaces the current loop and updates both buttons. There is no separate Stop button.
 
 The header theme setting offers System, Light, Dark (green), Slate blue, Warm amber, Soft violet, and Graphite. The four additional dark palettes apply to surfaces, text, chord diagrams, and playback highlights. Available choices and their TypeScript type are defined together in `useTheme.ts`; CSS variables define each palette. System follows live operating-system preference changes. The choice is saved in local storage; if storage is blocked, the setting still works for the current session. Theme changes preserve playback and music selections.
 

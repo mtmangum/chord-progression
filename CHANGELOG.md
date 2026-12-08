@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.9] - 2026-12-08
+
+### Changed
+
+- Each progression now has a Play/Stop toggle that reflects whether that row is playing.
+- Removed the separate Stop button and reserved a consistent width for both toggle labels.
+
 ## [1.0.8] - 2026-12-08
 
 ### Changed
