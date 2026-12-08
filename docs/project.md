@@ -44,6 +44,8 @@ React uses function components and a hook to connect these objects to UI state. 
 4. Play a progression to highlight each chord and update the diagram as it sounds.
 5. Stop playback to cancel the remaining sequence and silence active voices.
 
+The header theme setting offers System, Light, and Dark. System follows live operating-system preference changes. The choice is saved in local storage; if storage is blocked, the setting still works for the current session. Theme changes preserve playback and music selections.
+
 Changing key, mode, or tempo stops playback. Changing mode retains the relative-key pairing from the original: C major switches to A natural minor. The harmonic minor progression uses a major V chord with the raised seventh; the main chord palette remains natural minor. Progressions play once rather than looping. Changing tempo starts no new playback automatically.
 
 All interaction uses native buttons and a labeled select. Selection is communicated through `aria-pressed`, diagrams include descriptive labels, and playback has a polite status announcement. Audio errors appear as alerts. The compact desktop layout targets a 1024 × 768 CSS-pixel viewport or larger, keeping the key controls, chord palette, progressions, and inspector together above the fold at the default text size. Wide screens use a single-row settings toolbar. The layout adapts to mobile screens with stacked panels and a two-column inspector. Smaller screens, larger text, and browser zoom may require scrolling; content is never clipped to force it into the viewport.

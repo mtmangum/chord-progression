@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.2] - 2026-12-08
+
+### Added
+
+- Compact header theme setting with System, Light, and Dark choices.
+- Saved theme preference, live system theme updates, and dark colors for controls, chord diagrams, and playback states.
+- Session-only theme selection when browser storage is unavailable.
+
 ## [1.0.1] - 2026-12-08
 
 ### Changed

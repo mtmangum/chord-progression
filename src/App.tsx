@@ -1,12 +1,14 @@
 import { MusicalKey, Progression } from './domain/music';
 import { GuitarVoicing } from './domain/GuitarVoicing';
 import { ChordDiagram } from './components/ChordDiagram';
+import { useTheme, type ThemePreference } from './hooks/useTheme';
 import { useChordExplorer } from './hooks/useChordExplorer';
 export default function App() {
   const app = useChordExplorer();
+  const theme = useTheme();
   const progressions = Progression.forKey(app.key);
   return <main>
-    <header className="masthead"><a className="brand" href="./" aria-label="Chord Atlas home"><span className="brand-icon" aria-hidden="true">♮</span> chord atlas</a><h1>Guitar chord reference</h1></header>
+    <header className="masthead"><a className="brand" href="./" aria-label="Chord Atlas home"><span className="brand-icon" aria-hidden="true">♮</span> chord atlas</a><div className="header-settings"><h1>Guitar chord reference</h1><label className="theme-setting">Theme<select value={theme.preference} onChange={event => theme.changeTheme(event.target.value as ThemePreference)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></header>
     <section className="panel key-panel" aria-label="Key and playback settings">
       <div className="controls"><div className="mode-switch" aria-label="Scale mode">{(['major', 'minor'] as const).map(mode => <button key={mode} aria-pressed={app.mode === mode} onClick={() => app.changeKey(app.keyIndex, mode)}>{mode === 'major' ? 'Major' : 'Natural minor'}</button>)}</div><label className="tempo">Tempo <select value={app.tempo} onChange={event => app.changeTempo(Number(event.target.value))}>{[60, 80, 100, 120, 140].map(value => <option key={value}>{value}</option>)}</select><span>BPM</span></label></div>
       <div className="keys" aria-label="Musical key">{Array.from({ length: MusicalKey.count }, (_, index) => <button key={index} aria-pressed={index === app.keyIndex} onClick={() => app.changeKey(index)}>{new MusicalKey(index, app.mode).label}</button>)}</div>
