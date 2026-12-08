@@ -231,18 +231,14 @@ main {
   border-radius: 10px;
 }
 .key-panel {
+  display: grid;
+  gap: 10px;
   padding: 12px 16px;
   margin-bottom: 12px;
 }
-.controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
 .mode-switch {
   display: flex;
+  width: fit-content;
   background: var(--subtle);
   padding: 3px;
   border-radius: 8px;
@@ -378,6 +374,8 @@ h2 {
   margin: 10px 0 0;
 }
 .progressions-panel .section-heading {
+  flex-wrap: wrap;
+  row-gap: 8px;
   margin-bottom: 6px;
 }
 .progression {
@@ -558,14 +556,8 @@ h2 {
     align-items: center;
     gap: 20px;
   }
-  .controls {
-    display: contents;
-  }
   .keys {
     flex: 1;
-  }
-  .tempo {
-    order: 1;
   }
 }
 @media (max-width: 1000px) {
@@ -890,4 +882,8 @@ h2 {
     margin-top: 0;
     padding-top: 12px;
   }
+}
+
+.progressions-panel .tempo {
+  margin-left: auto;
 }

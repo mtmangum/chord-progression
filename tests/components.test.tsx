@@ -15,6 +15,8 @@ describe('application component contracts', () => {
     expect(palette).toBeGreaterThan(-1);
     expect(selected).toBeGreaterThan(palette);
     expect(progressions).toBeGreaterThan(selected);
+    expect(markup.indexOf('class="tempo"')).toBeGreaterThan(progressions);
+    expect(markup.match(/class="tempo"/g)).toHaveLength(1);
     expect(markup).toContain('aria-label="Color theme"');
     expect(markup).toContain('Guitar chord reference');
   });
@@ -25,6 +27,8 @@ describe('application component contracts', () => {
     const markup = renderToStaticMarkup(
       <ProgressionsPanel
         progressions={progressions}
+        tempo={100}
+        onTempoChange={vi.fn()}
         songSelectionKey="major-0"
         step={{
           progressionId: active.id,

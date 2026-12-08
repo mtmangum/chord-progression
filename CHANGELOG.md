@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.20] - 2026-12-08
+
+### Changed
+
+- Moved Tempo to the top-right of the Common progressions card, beside its title.
+- Simplified the key toolbar to key and mode selection; the progression header wraps on narrow screens.
+
 ## [1.0.19] - 2026-12-08
 
 ### Added

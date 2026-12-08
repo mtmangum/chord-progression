@@ -5,13 +5,18 @@ import { SongExample } from './SongExample';
 
 interface ProgressionsPanelProps {
   progressions: readonly Progression[];
+  tempo: number;
+  onTempoChange: (tempo: number) => void;
   songSelectionKey: string;
   step: PlaybackStep | null;
   onInspect: (chord: Chord, voicing: GuitarVoicing) => void;
   onToggle: (progression: Progression) => void;
 }
 
-interface ProgressionRowProps extends Omit<ProgressionsPanelProps, 'progressions'> {
+interface ProgressionRowProps extends Omit<
+  ProgressionsPanelProps,
+  'progressions' | 'tempo' | 'onTempoChange'
+> {
   progression: Progression;
 }
 
@@ -58,11 +63,27 @@ function ProgressionRow({
   );
 }
 
-export function ProgressionsPanel({ progressions, ...rowProps }: ProgressionsPanelProps) {
+const tempos = [60, 80, 100, 120, 140];
+
+export function ProgressionsPanel({
+  progressions,
+  tempo,
+  onTempoChange,
+  ...rowProps
+}: ProgressionsPanelProps) {
   return (
     <section className="panel progressions-panel" aria-labelledby="progression-title">
       <div className="section-heading">
         <h2 id="progression-title">Common progressions</h2>
+        <label className="tempo">
+          Tempo
+          <select value={tempo} onChange={(event) => onTempoChange(Number(event.target.value))}>
+            {tempos.map((value) => (
+              <option key={value}>{value}</option>
+            ))}
+          </select>
+          <span>BPM</span>
+        </label>
       </div>
       <div className="progressions">
         {progressions.map((progression) => (

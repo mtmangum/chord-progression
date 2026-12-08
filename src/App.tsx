@@ -11,12 +11,7 @@ export default function App() {
   return (
     <main>
       <AppHeader />
-      <KeyControls
-        musicalKey={app.key}
-        tempo={app.tempo}
-        onKeyChange={app.changeKey}
-        onTempoChange={app.changeTempo}
-      />
+      <KeyControls musicalKey={app.key} onKeyChange={app.changeKey} />
       <div className="workspace">
         <ChordPalette musicalKey={app.key} selected={app.selection.chord} onInspect={app.inspect} />
         <SelectedChord
@@ -28,6 +23,8 @@ export default function App() {
         />
         <ProgressionsPanel
           progressions={app.progressions}
+          tempo={app.tempo}
+          onTempoChange={app.changeTempo}
           songSelectionKey={`${app.key.mode}-${app.key.index}`}
           step={app.step}
           onInspect={app.inspect}

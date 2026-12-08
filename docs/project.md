@@ -12,10 +12,10 @@ The app uses React for declarative rendering, TypeScript for explicit contracts,
 src/
   components/
     AppHeader.tsx          Brand and theme swatches
-    KeyControls.tsx        Key, scale mode, and tempo
+    KeyControls.tsx        Key and scale mode
     ChordPalette.tsx       Diatonic chord selection
     SelectedChord.tsx      Position controls and chord inspector
-    ProgressionsPanel.tsx  Progression rows and Play/Stop controls
+    ProgressionsPanel.tsx  Tempo, progression rows, and Play/Stop controls
     ChordDiagram.tsx       Accessible SVG fretboard
     SongExample.tsx        Stable random song selection and links
   config/themes.ts         Theme options, defaults, and validation
@@ -59,7 +59,7 @@ The header groups the logo beside a stacked Chord Atlas title and Guitar chord r
 
 Changing key, mode, or tempo stops playback. Changing mode retains the relative-key pairing from the original: C major switches to A natural minor. The harmonic minor progression uses a major V chord with the raised seventh; the main chord palette remains natural minor. Progressions loop continuously until stopped, replaced by another progression, or interrupted by selecting a chord or changing key, mode, or tempo. Changing tempo starts no new playback automatically.
 
-All interaction uses native buttons and a labeled select. Selection is communicated through `aria-pressed`, diagrams include descriptive labels, and playback has a polite status announcement. Audio errors appear as alerts. On desktop, the Selected chord card stretches to match the combined height of the chord palette and progression panels, with alternate voicings occupying the lower portion. The compact desktop layout targets a 1024 × 768 CSS-pixel viewport or larger, keeping the key controls, chord palette, progressions, and inspector together above the fold at the default text size. Wide screens use a single-row settings toolbar. On screens up to 760px wide, the panels stack in this order: chord palette, selected chord inspector, then common progressions. The inspector uses two columns. Document and keyboard navigation order follow this sequence; the desktop inspector remains in the right sidebar. Smaller screens, larger text, and browser zoom may require scrolling; content is never clipped to force it into the viewport.
+All interaction uses native buttons and a labeled select. Selection is communicated through `aria-pressed`, diagrams include descriptive labels, and playback has a polite status announcement. Audio errors appear as alerts. On desktop, the Selected chord card stretches to match the combined height of the chord palette and progression panels, with alternate voicings occupying the lower portion. The compact desktop layout targets a 1024 × 768 CSS-pixel viewport or larger, keeping the key controls, chord palette, progressions, and inspector together above the fold at the default text size. Wide screens use a single-row key/mode toolbar. Tempo sits at the top-right of Common progressions beside its heading, wrapping below the title on narrow screens. On screens up to 760px wide, the panels stack in this order: chord palette, selected chord inspector, then common progressions. The inspector uses two columns. Document and keyboard navigation order follow this sequence; the desktop inspector remains in the right sidebar. Smaller screens, larger text, and browser zoom may require scrolling; content is never clipped to force it into the viewport.
 
 ## Verification
 
