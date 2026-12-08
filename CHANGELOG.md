@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.13] - 2026-12-08
+
+### Changed
+
+- Replaced the theme dropdown with clickable palette tiles showing surface and accent colors.
+- Added selected checkmarks, accessible theme names, keyboard focus labels, and larger touch targets.
+- Removed System; existing explicit choices remain saved and Slate blue is the fallback for new or legacy System preferences.
+
 ## [1.0.12] - 2026-12-08
 
 ### Added

@@ -268,11 +268,19 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
 
 .header-settings { display: flex; align-items: center; gap: 20px; }
 .theme-setting { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-.theme-setting select { max-width: 145px; min-height: 36px; padding: 5px 8px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; }
+.theme-swatch { position: relative; width: 28px; height: 28px; min-height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px; flex-shrink: 0; }
+.theme-swatch[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.theme-swatch:focus-visible { outline: 3px solid #c68b37; outline-offset: 3px; }
+.theme-check { position: absolute; left: 3px; top: 0; font-size: 13px; font-weight: 700; }
+.theme-label { position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; white-space: nowrap; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: var(--panel); font-size: 12px; font-weight: 400; visibility: hidden; pointer-events: none; }
+.theme-swatch:hover .theme-label, .theme-swatch:focus-visible .theme-label { visibility: visible; }
 @media (max-width: 600px) {
   .header-settings h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
   .header-settings { gap: 0; }
-  .theme-setting { gap: 5px; }
+  .masthead { flex-wrap: wrap; gap: 8px; padding-block: 12px; }
+  .header-settings { margin-left: auto; }
+  .theme-setting { gap: 6px; }
+  .theme-caption { display: none; }
 }
 
 /* Reveal examples only when the progression panel itself has spare width. */
@@ -289,3 +297,8 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
 
 .position-setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 12px; }
 .position-setting select { min-height: 32px; padding: 4px 8px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; font: inherit; }
+
+@media (pointer: coarse) {
+  .theme-swatch { width: 40px; height: 40px; min-height: 40px; }
+  .masthead { flex-wrap: wrap; gap: 12px; padding-block: 12px; }
+}

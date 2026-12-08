@@ -33,7 +33,7 @@ Open the local URL printed by Vite, normally http://127.0.0.1:5173/.
 - Standard-tuning guitar diagrams, chord notes, open strings, and muted strings. Progression shapes minimize movement around the fretboard, including the loop boundary.
 - Common progressions, including a harmonic minor dominant variation, with one randomly selected song from three sourced examples per progression when the panel has enough width.
 - Synthesized strumming and progression playback at 60–140 BPM, two beats per chord, looping until stopped with each row’s Play/Stop toggle.
-- Light and system themes, plus green, Slate blue, Warm amber, Soft violet, and Graphite dark palettes with a saved preference.
+- Clickable theme swatches for Light, green, Slate blue, Warm amber, Soft violet, and Graphite palettes, with a saved preference.
 - Responsive layout, keyboard controls, visible focus, accessible diagram labels, and playback announcements.
 - Local audio synthesis with no audio files, external fonts, API keys, backend, or account required.
 

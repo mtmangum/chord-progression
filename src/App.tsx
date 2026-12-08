@@ -3,14 +3,14 @@ import { useMemo } from 'react';
 import { fretboardPositions, type FretboardPosition } from './domain/GuitarVoicing';
 import { SongExample } from './components/SongExample';
 import { ChordDiagram } from './components/ChordDiagram';
-import { useTheme, themeOptions, type ThemePreference } from './hooks/useTheme';
+import { useTheme, themeOptions } from './hooks/useTheme';
 import { useChordExplorer } from './hooks/useChordExplorer';
 export default function App() {
   const app = useChordExplorer();
   const theme = useTheme();
   const progressions = useMemo(() => Progression.forKey(app.key, app.position), [app.key, app.position]);
   return <main>
-    <header className="masthead"><a className="brand" href="./" aria-label="Chord Atlas home"><span className="brand-icon" aria-hidden="true">♮</span> chord atlas</a><div className="header-settings"><h1>Guitar chord reference</h1><label className="theme-setting">Theme<select value={theme.preference} onChange={event => theme.changeTheme(event.target.value as ThemePreference)}>{themeOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></div></header>
+    <header className="masthead"><a className="brand" href="./" aria-label="Chord Atlas home"><span className="brand-icon" aria-hidden="true">♮</span> chord atlas</a><div className="header-settings"><h1>Guitar chord reference</h1><div className="theme-setting" role="group" aria-label="Color theme"><span className="theme-caption">Theme</span>{themeOptions.map(option => <button key={option.value} type="button" className="theme-swatch" aria-label={option.label} aria-pressed={theme.preference === option.value} onClick={() => theme.changeTheme(option.value)} style={{ background: `linear-gradient(135deg, ${option.surface} 60%, ${option.accent} 60%)`, color: option.ink }}><span className="theme-check" aria-hidden="true">{theme.preference === option.value ? '✓' : ''}</span><span className="theme-label" aria-hidden="true">{option.label}</span></button>)}</div></div></header>
     <section className="panel key-panel" aria-label="Key and playback settings">
       <div className="controls"><div className="mode-switch" aria-label="Scale mode">{(['major', 'minor'] as const).map(mode => <button key={mode} aria-pressed={app.mode === mode} onClick={() => app.changeKey(app.keyIndex, mode)}>{mode === 'major' ? 'Major' : 'Natural minor'}</button>)}</div><label className="tempo">Tempo <select value={app.tempo} onChange={event => app.changeTempo(Number(event.target.value))}>{[60, 80, 100, 120, 140].map(value => <option key={value}>{value}</option>)}</select><span>BPM</span></label></div>
       <div className="keys" aria-label="Musical key">{Array.from({ length: MusicalKey.count }, (_, index) => <button key={index} aria-pressed={index === app.keyIndex} onClick={() => app.changeKey(index)}>{new MusicalKey(index, app.mode).label}</button>)}</div>
