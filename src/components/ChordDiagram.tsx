@@ -1,0 +1,15 @@
+import { GuitarVoicing } from '../domain/GuitarVoicing';
+import type { Chord } from '../domain/music';
+export function ChordDiagram({ chord }: { chord: Chord }) {
+  const voicing = new GuitarVoicing(chord);
+  const base = voicing.baseFret;
+  return <svg className="diagram" viewBox="0 0 190 180" role="img" aria-label={`${chord.name} guitar chord. Frets from low E to high E: ${voicing.frets.map(f => f < 0 ? 'muted' : f).join(', ')}`}>
+    {[0, 1, 2, 3, 4].map(i => <line key={`f${i}`} x1="40" x2="160" y1={35 + i * 27} y2={35 + i * 27} strokeWidth={i === 0 && base === 1 ? 4 : 1} />)}
+    {voicing.frets.map((fret, i) => <g key={i}>
+      <line x1={40 + i * 24} x2={40 + i * 24} y1="35" y2="143" />
+      {fret <= 0 ? <text x={40 + i * 24} y="22" textAnchor="middle">{fret < 0 ? '×' : '○'}</text> : <circle cx={40 + i * 24} cy={35 + (fret - base + 0.5) * 27} r="8" />}
+      <text x={40 + i * 24} y="166" textAnchor="middle">{['E', 'A', 'D', 'G', 'B', 'E'][i]}</text>
+    </g>)}
+    <text x="4" y="53">{base}fr</text>
+  </svg>;
+}

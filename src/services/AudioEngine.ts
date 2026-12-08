@@ -1,0 +1,39 @@
+import { Chord } from '../domain/music';
+import { GuitarVoicing } from '../domain/GuitarVoicing';
+export interface ChordAudio {
+  play(chord: Chord): Promise<void>;
+  stop(): void;
+}
+/** Owns browser audio resources; created lazily after a user gesture. */
+export class AudioEngine implements ChordAudio {
+  private context?: AudioContext;
+  private voices = new Set<OscillatorNode>();
+  private generation = 0;
+  async play(chord: Chord): Promise<void> {
+    const generation = this.generation;
+    this.context ??= new AudioContext();
+    await this.context.resume();
+    if (generation !== this.generation) return;
+    const context = this.context;
+    new GuitarVoicing(chord).midiNotes.forEach((midi, index) => {
+      const start = context.currentTime + index * 0.035;
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = 'triangle';
+      oscillator.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(0.055, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.3);
+      oscillator.connect(gain).connect(context.destination);
+      this.voices.add(oscillator);
+      oscillator.onended = () => { this.voices.delete(oscillator); oscillator.disconnect(); gain.disconnect(); };
+      oscillator.start(start);
+      oscillator.stop(start + 1.35);
+    });
+  }
+  stop(): void {
+    this.generation++;
+    for (const voice of this.voices) voice.stop();
+    this.voices.clear();
+  }
+}

@@ -1,0 +1,67 @@
+# Chord Atlas project guide
+
+## Purpose
+
+Chord Atlas helps guitarists explore the relationship between keys, diatonic triads, and common chord progressions. It replaces the original standalone HTML page with a maintainable, typed application while preserving its essential music features.
+
+## Stack and structure
+
+The app uses React for declarative rendering, TypeScript for explicit contracts, Vite for development and production builds, and Vitest for automated verification. It is a client-only application; no backend or database is needed.
+
+```text
+src/
+  components/ChordDiagram.tsx   Accessible SVG fretboard
+  domain/music.ts              Note, Chord, MusicalKey, Progression
+  domain/GuitarVoicing.ts       Guitar shape and MIDI note calculation
+  hooks/useChordExplorer.ts    React state and service coordination
+  services/AudioEngine.ts      Web Audio resource ownership
+  services/ProgressionPlayer.ts Cancellable playback sequencing
+  App.tsx                      Application interface
+  main.tsx                     React entry point
+  styles.css                   Responsive visual system
+tests/                        Music theory and playback tests
+```
+
+## Object-oriented design
+
+The domain uses composition and encapsulation. A `Chord` contains a `Note` and a quality; a `MusicalKey` produces its diatonic chords; a `Progression` contains an ordered chord sequence. Derived values are exposed through getters instead of duplicated mutable state. Domain objects expose readonly properties and have no dependencies on React or browser APIs.
+
+`Note` validates spelled pitches and computes intervals using both letter distance and semitone distance. This preserves enharmonic spelling: F sharp major contains E sharp, and its diminished triad is spelled E sharp, G sharp, B. Double sharps and flats are supported.
+
+`GuitarVoicing` chooses a familiar shape when available, otherwise a movable major, minor, or diminished shape. It converts frets into MIDI pitches using standard tuning (40, 45, 50, 55, 59, 64). Muted strings use -1; open strings use 0. Its base fret keeps the diagram aligned with the actual shape. Diagrams show fret positions rather than numbered finger assignments; some shapes require a barre.
+
+`AudioEngine` implements the `ChordAudio` interface and owns the audio context and oscillator lifecycle. It creates the context only in response to an audio interaction. Each string uses a triangle oscillator with a short attack and decay, offset slightly to simulate a strum. A generation counter prevents stale asynchronous resume operations from scheduling notes after cancellation. Finished nodes disconnect from the audio graph.
+
+`ProgressionPlayer` receives a `ChordAudio` implementation through its constructor. This dependency inversion lets tests substitute a simple fake audio service. The player sequences chords at two beats per chord and cancels timers and voices when stopped. Another generation counter prevents an old asynchronous step from rescheduling after a new playback request.
+
+React uses function components and a hook to connect these objects to UI state. Classes are used for domain behavior and resource ownership; a deep inheritance hierarchy would add no benefit here.
+
+## Interaction behavior
+
+1. Choose major or natural minor and one of 12 keys.
+2. The seven diatonic chords and common progressions update together.
+3. Select a chord to see its diagram, spelled triad, and fret positions and hear it.
+4. Play a progression to highlight each chord and update the diagram as it sounds.
+5. Stop playback to cancel the remaining sequence and silence active voices.
+
+Changing key, mode, or tempo stops playback. Changing mode retains the relative-key pairing from the original: C major switches to A natural minor. The harmonic minor progression uses a major V chord with the raised seventh; the main chord palette remains natural minor. Progressions play once rather than looping. Changing tempo starts no new playback automatically.
+
+All interaction uses native buttons and a labeled select. Selection is communicated through `aria-pressed`, diagrams include descriptive labels, and playback has a polite status announcement. Audio errors appear as alerts. The layout adapts to mobile screens.
+
+## Verification
+
+Run `npm test` and `npm run build` before committing. Tests check every key in both modes, including progression variants, and verify that each voicing contains exactly the triad's pitch classes and fits within the four-fret diagram. Explicit cases cover accidentals and the harmonic minor dominant. Playback tests cover timing, completion, replacement, cancellation during audio resume, and audio failure handling.
+
+For manual verification, open `npm run dev`, inspect narrow and wide layouts, navigate controls with the keyboard, change both modes and several keys, and listen to individual chords and progressions. Verify Stop and changes of key/mode/tempo interrupt playback. Automated service tests do not verify browser audio output or visual layout.
+
+## Extending the project
+
+- Add progression definitions in `Progression.forKey`.
+- Add preferred guitar shapes in `GuitarVoicing`, preserving chord-tone tests.
+- Implement `ChordAudio` to provide another synthesis or sample engine.
+- Add UI components while keeping theory out of presentation code.
+- Add persistence, alternate tunings, or seventh chords as explicit future features; these are not implemented yet.
+
+## Runtime limits
+
+Audio requires a browser with Web Audio support and permission to play sound. The synthesis approximates a strum rather than a recorded guitar. Playback uses browser timers, so background tabs may be throttled. There is no persistence or service worker; an offline reload is not guaranteed. No API keys or external services are used by the running application.
