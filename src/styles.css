@@ -263,7 +263,8 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
   button { min-height: 40px; }
 }
 
-.header-settings { display: flex; align-items: center; gap: 20px; }
+.brand-lockup h1 { margin: 3px 0 0 37px; font-size: 12px; }
+.header-settings { display: flex; align-items: center; }
 .theme-setting { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 .theme-swatch { position: relative; width: 28px; height: 28px; min-height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px; flex-shrink: 0; }
 .theme-swatch[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 2px; }

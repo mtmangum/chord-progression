@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.14] - 2026-12-08
+
+### Changed
+
+- Positioned Guitar chord reference beneath the Chord Atlas name as a visible subtitle, separate from the theme tiles on all screen sizes.
+
 ## [1.0.13] - 2026-12-08
 
 ### Changed
