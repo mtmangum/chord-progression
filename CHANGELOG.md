@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.1] - 2026-12-08
+
+### Changed
+
+- Replaced the large introductory hero and footer with a compact application header.
+- Reduced panel spacing and progression row heights to keep the working interface above the fold on typical desktop screens.
+- Arranged key, mode, and tempo controls in a single toolbar on wide screens.
+- Kept the chord inspector beside the chord palette and progressions on desktop; compacted the inspector into two columns on mobile.
+- Preserved natural scrolling on small screens and at larger text sizes rather than clipping controls.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

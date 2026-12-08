@@ -46,7 +46,7 @@ React uses function components and a hook to connect these objects to UI state. 
 
 Changing key, mode, or tempo stops playback. Changing mode retains the relative-key pairing from the original: C major switches to A natural minor. The harmonic minor progression uses a major V chord with the raised seventh; the main chord palette remains natural minor. Progressions play once rather than looping. Changing tempo starts no new playback automatically.
 
-All interaction uses native buttons and a labeled select. Selection is communicated through `aria-pressed`, diagrams include descriptive labels, and playback has a polite status announcement. Audio errors appear as alerts. The layout adapts to mobile screens.
+All interaction uses native buttons and a labeled select. Selection is communicated through `aria-pressed`, diagrams include descriptive labels, and playback has a polite status announcement. Audio errors appear as alerts. The compact desktop layout targets a 1024 × 768 CSS-pixel viewport or larger, keeping the key controls, chord palette, progressions, and inspector together above the fold at the default text size. Wide screens use a single-row settings toolbar. The layout adapts to mobile screens with stacked panels and a two-column inspector. Smaller screens, larger text, and browser zoom may require scrolling; content is never clipped to force it into the viewport.
 
 ## Verification
 
