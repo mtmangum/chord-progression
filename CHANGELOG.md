@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.18] - 2026-12-08
+
+### Changed
+
+- Styled the Chord Atlas wordmark in title case with Fraunces semibold, while preserving the sans-serif subtitle and controls.
+- Adjusted wordmark sizing and spacing for desktop and mobile.
+
+### Added
+
+- Bundled Latin font assets through Fontsource, with the SIL Open Font License included in the deployed site.
+
 ## [1.0.17] - 2026-12-08
 
 ### Changed

@@ -11,7 +11,7 @@ export function AppHeader() {
           ♮
         </span>
         <div className="brand-copy">
-          <span className="brand">chord atlas</span>
+          <span className="brand">Chord Atlas</span>
           <h1>Guitar chord reference</h1>
         </div>
       </a>

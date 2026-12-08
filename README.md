@@ -38,7 +38,7 @@ Open the local URL printed by Vite, normally http://127.0.0.1:5173/.
 - Synthesized strumming and progression playback at 60–140 BPM, two beats per chord, looping until stopped with each row’s Play/Stop toggle.
 - Clickable theme swatches for Light, green, Slate blue, Warm amber, Soft violet, and Graphite palettes, with a saved preference.
 - Responsive layout, keyboard controls, visible focus, accessible diagram labels, and playback announcements.
-- Local audio synthesis with no audio files, external fonts, API keys, backend, or account required.
+- Local audio synthesis with no audio files, font CDN requests, API keys, backend, or account required.
 
 ## Architecture
 

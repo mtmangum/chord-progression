@@ -207,10 +207,11 @@ main {
 }
 .brand {
   display: block;
-  font-size: 21px;
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.7px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 24px;
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.5px;
 }
 .brand-icon {
   background: var(--solid-accent);
@@ -595,7 +596,7 @@ h2 {
     min-height: 56px;
   }
   .brand {
-    font-size: 19px;
+    font-size: 22px;
   }
   .workspace {
     grid-template-columns: 1fr;
