@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.15] - 2026-12-08
+
+### Changed
+
+- Centered the logo beside the complete title/subtitle block, with matching text alignment, balanced sizing, and consistent spacing.
+- Made the complete brand a single home link for simpler keyboard navigation.
+
 ## [1.0.14] - 2026-12-08
 
 ### Changed
