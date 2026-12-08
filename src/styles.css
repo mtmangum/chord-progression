@@ -275,3 +275,15 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
   .header-settings { gap: 0; }
   .theme-setting { gap: 5px; }
 }
+
+/* Reveal examples only when the progression panel itself has spare width. */
+.progressions-panel { container-type: inline-size; }
+.song-example, .song-example-note { display: none; }
+@container (min-width: 760px) {
+  .progression { display: grid; grid-template-columns: 155px minmax(155px, 1fr) 54px minmax(225px, 1.3fr); gap: 12px; }
+  .song-example { display: block; min-width: 0; font-size: 12px; }
+  .song-example a { color: var(--accent); text-underline-offset: 3px; }
+  .song-example span, .song-example p { color: var(--muted); }
+  .song-example p { margin: 2px 0 0; }
+  .song-example-note { display: inline; }
+}

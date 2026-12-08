@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.6] - 2026-12-08
+
+### Added
+
+- Sourced popular song references beside each common progression when its panel has enough room.
+- Notes identifying song sections, seventh chords, bass inversions, and related chord sets.
+- GitHub Pages deployment workflow with automated tests and production builds on pushes to main.
+
 ## [1.0.5] - 2026-12-08
 
 ### Changed

@@ -2,6 +2,8 @@
 
 An interactive guitar chord and progression reference, rebuilt with React, TypeScript, and Vite. Explore all 12 keys in major or natural minor, inspect guitar voicings, and hear chords and progressions through the Web Audio API.
 
+Live app: https://mtmangum.github.io/chord-progression/
+
 ## Getting started
 
 Use Node.js 22.12 or later (Node 22 is specified in `.nvmrc`) and npm.
@@ -28,7 +30,7 @@ Open the local URL printed by Vite, normally http://127.0.0.1:5173/.
 
 - Major and natural minor chords in 12 keys, with correctly spelled accidentals.
 - Standard-tuning guitar diagrams, chord notes, open strings, and muted strings.
-- Common progressions, including a harmonic minor dominant variation.
+- Common progressions, including a harmonic minor dominant variation, with sourced song examples when the panel has enough width.
 - Synthesized strumming and progression playback at 60–140 BPM, two beats per chord, looping until stopped.
 - Light and system themes, plus green, Slate blue, Warm amber, Soft violet, and Graphite dark palettes with a saved preference.
 - Responsive layout, keyboard controls, visible focus, accessible diagram labels, and playback announcements.
@@ -42,7 +44,9 @@ See [the project guide](docs/project.md) for the architecture, behavior, extensi
 
 ## Deployment
 
-Run `npm ci` and `npm run build`, then serve `dist/` through any static web host. `npm run preview` is a local verification server. The relative Vite asset base also supports deployment under a repository subpath.
+GitHub Actions runs tests, builds, and deploys to GitHub Pages on every push to `main`. The workflow is in `.github/workflows/deploy-pages.yml`.
+
+For another host, run `npm ci` and `npm run build`, then serve `dist/` through any static web host. `npm run preview` is a local verification server. The relative Vite asset base also supports deployment under a repository subpath.
 
 The dev server requires dependencies installed beforehand. Once served, audio and interactions run locally; offline reload is not guaranteed because there is no service worker.
 

@@ -12,6 +12,7 @@ The app uses React for declarative rendering, TypeScript for explicit contracts,
 src/
   components/ChordDiagram.tsx   Accessible SVG fretboard
   domain/music.ts              Note, Chord, MusicalKey, Progression
+  domain/SongExamples.ts       Sourced song references by progression
   domain/GuitarVoicing.ts       Guitar shape and MIDI note calculation
   hooks/useChordExplorer.ts    React state and service coordination
   services/AudioEngine.ts      Web Audio resource ownership
@@ -67,3 +68,9 @@ For manual verification, open `npm run dev`, inspect narrow and wide layouts, na
 ## Runtime limits
 
 Audio requires a browser with Web Audio support and permission to play sound. The synthesis approximates a strum rather than a recorded guitar. Playback uses browser timers, so background tabs may be throttled. There is no persistence or service worker; an offline reload is not guaranteed. No API keys or external services are used by the running application.
+
+## Song references and hosting
+
+Song examples appear only when the progression panel's content width is at least 760px, using a CSS container query. They occupy a new column without adding a panel or changing the mobile order. Examples link to analysis or teaching sources; the notes distinguish sections, seventh chords, inversions, and related chord sets. Black Magic Woman uses the minor i, iv, and v in a different order, so it is explicitly labeled as related rather than an exact sequence. References stay the same when the selected key changes; the app transposes the pattern rather than reproducing a recording's key or rhythm.
+
+The live app is https://mtmangum.github.io/chord-progression/. GitHub Actions installs from the lockfile, runs tests, builds `dist/`, uploads the Pages artifact, and deploys it using GitHub's Pages environment. Every push to `main` triggers the workflow; a manual workflow dispatch is also available. Only the production build is published, not the local palette previews in `work/`.
