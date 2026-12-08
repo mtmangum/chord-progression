@@ -1,7 +1,6 @@
 import { GuitarVoicing } from '../domain/GuitarVoicing';
 import type { Chord } from '../domain/music';
-export function ChordDiagram({ chord }: { chord: Chord }) {
-  const voicing = new GuitarVoicing(chord);
+export function ChordDiagram({ chord, voicing = new GuitarVoicing(chord) }: { chord: Chord; voicing?: GuitarVoicing }) {
   const base = voicing.baseFret;
   return <svg className="diagram" viewBox="0 0 190 180" role="img" aria-label={`${chord.name} guitar chord. Frets from low E to high E: ${voicing.frets.map(f => f < 0 ? 'muted' : f).join(', ')}`}>
     {[0, 1, 2, 3, 4].map(i => <line key={`f${i}`} x1="40" x2="160" y1={35 + i * 27} y2={35 + i * 27} strokeWidth={i === 0 && base === 1 ? 4 : 1} />)}

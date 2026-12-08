@@ -1,7 +1,7 @@
 import { Chord } from '../domain/music';
 import { GuitarVoicing } from '../domain/GuitarVoicing';
 export interface ChordAudio {
-  play(chord: Chord): Promise<void>;
+  play(chord: Chord, voicing?: GuitarVoicing): Promise<void>;
   stop(): void;
 }
 /** Owns browser audio resources; created lazily after a user gesture. */
@@ -9,13 +9,13 @@ export class AudioEngine implements ChordAudio {
   private context?: AudioContext;
   private voices = new Set<OscillatorNode>();
   private generation = 0;
-  async play(chord: Chord): Promise<void> {
+  async play(chord: Chord, voicing?: GuitarVoicing): Promise<void> {
     const generation = this.generation;
     this.context ??= new AudioContext();
     await this.context.resume();
     if (generation !== this.generation) return;
     const context = this.context;
-    new GuitarVoicing(chord).midiNotes.forEach((midi, index) => {
+    (voicing ?? new GuitarVoicing(chord)).midiNotes.forEach((midi, index) => {
       const start = context.currentTime + index * 0.035;
       const oscillator = context.createOscillator();
       const gain = context.createGain();

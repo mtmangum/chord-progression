@@ -1,6 +1,7 @@
+import type { GuitarVoicing } from '../domain/GuitarVoicing';
 import { Chord, Progression } from '../domain/music';
 import type { ChordAudio } from './AudioEngine';
-export type PlaybackStep = { progressionId: string; index: number; chord: Chord };
+export type PlaybackStep = { progressionId: string; index: number; chord: Chord; voicing: GuitarVoicing };
 /** Coordinates cancellable playback, independently of React and the audio implementation. */
 export class ProgressionPlayer {
   private timer?: ReturnType<typeof setTimeout>;
@@ -20,8 +21,9 @@ export class ProgressionPlayer {
     const tick = async () => {
       if (generation !== this.generation) return;
       const chord = progression.chords[index];
-      onStep({ progressionId: progression.id, index, chord });
-      try { await this.audio.play(chord); }
+      const voicing = progression.voicings[index];
+      onStep({ progressionId: progression.id, index, chord, voicing });
+      try { await this.audio.play(chord, voicing); }
       catch (error) { if (generation === this.generation) { this.stop(); onStep(null); onError(error); } return; }
       if (generation !== this.generation) return;
       index = (index + 1) % progression.chords.length;

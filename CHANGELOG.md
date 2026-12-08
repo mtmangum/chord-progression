@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.11] - 2026-12-08
+
+### Added
+
+- Progression-aware guitar voicings using open shapes and movable shapes rooted on different strings.
+- Whole-loop shape selection that reduces fretboard travel, including the transition back to the first chord.
+- Validation of all candidate and selected voicings across every key, plus a regression check for large vi–IV–I–V position jumps.
+
+### Changed
+
+- Progression chord buttons, playback, fret numbers, diagrams, and Hear chord now share the selected progression voicing.
+- Individual key-palette chords retain their familiar default shapes.
+
 ## [1.0.10] - 2026-12-08
 
 ### Added

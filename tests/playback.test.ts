@@ -15,9 +15,14 @@ describe('progression playback', () => {
     expect(audio.play).toHaveBeenCalledTimes(3);
     await vi.advanceTimersByTimeAsync(1);
     expect(audio.play).toHaveBeenCalledTimes(4);
-    expect(step).toHaveBeenLastCalledWith({ progressionId: progression.id, index: 0, chord: progression.chords[0] });
+    expect(step).toHaveBeenLastCalledWith({ progressionId: progression.id, index: 0, chord: progression.chords[0], voicing: progression.voicings[0] });
     await vi.advanceTimersByTimeAsync(3000);
     expect(audio.play.mock.calls.map(([chord]) => chord.name)).toEqual(['C', 'F', 'G', 'C', 'F', 'G', 'C']);
+    audio.play.mock.calls.forEach(([chord, voicing], index) => {
+      expect(chord).toBe(progression.chords[index % 3]);
+      expect(voicing).toBe(progression.voicings[index % 3]);
+      expect(step.mock.calls[index][0].voicing).toBe(voicing);
+    });
     player.stop();
     await vi.advanceTimersByTimeAsync(10000);
     expect(audio.play).toHaveBeenCalledTimes(7);

@@ -1,3 +1,5 @@
+import { GuitarVoicing } from './GuitarVoicing';
+
 export type Mode = 'major' | 'minor';
 export type Quality = 'major' | 'minor' | 'diminished';
 const letters = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -59,7 +61,10 @@ export class MusicalKey {
 }
 
 export class Progression {
-  constructor(readonly id: string, readonly label: string, readonly style: string, readonly chords: readonly Chord[]) {}
+  readonly voicings: readonly GuitarVoicing[];
+  constructor(readonly id: string, readonly label: string, readonly style: string, readonly chords: readonly Chord[]) {
+    this.voicings = GuitarVoicing.forProgression(chords);
+  }
   static forKey(key: MusicalKey): Progression[] {
     const c = key.chords;
     const entries: [string, string, number[], boolean?][] = key.mode === 'major' ? [
