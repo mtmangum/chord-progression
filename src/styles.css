@@ -192,9 +192,10 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
 .progression-info { flex: 1; min-width: 155px; }
 .progression h3 { font-size: 14px; letter-spacing: .2px; margin: 0; font-weight: 650; }
 .progression-info p { font-size: 12px; color: var(--muted); margin: 3px 0 0; }
+.progression-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; margin-left: auto; }
 .sequence { display: flex; gap: 5px; }
 .sequence button { font-size: 14px; min-width: 38px; padding: 5px 8px; background: var(--sequence); }
-.play-button { border: 0; display: flex; align-items: center; gap: 6px; color: var(--accent); padding: 6px; font-size: 14px; }
+.play-button { min-width: 54px; justify-content: center; border: 0; display: flex; align-items: center; gap: 6px; color: var(--accent); padding: 6px; font-size: 14px; }
 .play-button > span:first-child { font-size: 11px; }
 .sequence button.playing { background: var(--solid-accent); color: var(--on-accent); outline: 2px solid #c68b37; outline-offset: 2px; }
 .progression-hint { border-top: 1px solid var(--line); padding-top: 9px; margin-top: 0; }
@@ -263,7 +264,6 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
   .progression { flex-wrap: wrap; gap: 4px 10px; }
   .progression-info { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
   .progression-info p { margin: 0; }
-  .sequence { flex: 1; }
   button { min-height: 40px; }
 }
 
@@ -280,7 +280,7 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
 .progressions-panel { container-type: inline-size; }
 .song-example, .song-example-note { display: none; }
 @container (min-width: 760px) {
-  .progression { display: grid; grid-template-columns: 155px minmax(225px, 1.3fr) minmax(155px, 1fr) 54px; gap: 12px; }
+  .progression { display: grid; grid-template-columns: 155px minmax(225px, 1fr) max-content; gap: 12px; }
   .song-example { display: block; min-width: 0; font-size: 12px; }
   .song-example a { color: var(--accent); text-underline-offset: 3px; }
   .song-example span, .song-example p { color: var(--muted); }

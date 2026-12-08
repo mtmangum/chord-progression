@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.8] - 2026-12-08
+
+### Changed
+
+- Grouped progression chord buttons directly beside Play and aligned the group to the right edge of each row.
+
 ## [1.0.7] - 2026-12-08
 
 ### Changed
