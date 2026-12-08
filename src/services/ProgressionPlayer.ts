@@ -14,17 +14,17 @@ export class ProgressionPlayer {
   async play(progression: Progression, bpm: number, onStep: (step: PlaybackStep | null) => void, onError: (error: unknown) => void): Promise<void> {
     this.stop();
     if (!Number.isFinite(bpm) || bpm <= 0) throw new Error('Tempo must be positive');
+    if (progression.chords.length === 0) { onStep(null); return; }
     const generation = this.generation;
     let index = 0;
     const tick = async () => {
       if (generation !== this.generation) return;
-      if (index === progression.chords.length) { onStep(null); return; }
       const chord = progression.chords[index];
       onStep({ progressionId: progression.id, index, chord });
       try { await this.audio.play(chord); }
       catch (error) { if (generation === this.generation) { this.stop(); onStep(null); onError(error); } return; }
       if (generation !== this.generation) return;
-      index++;
+      index = (index + 1) % progression.chords.length;
       this.timer = setTimeout(() => { void tick(); }, 120000 / bpm);
     };
     await tick();

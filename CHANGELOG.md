@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.4] - 2026-12-08
+
+### Changed
+
+- Progression playback now loops continuously until stopped or interrupted by another music control.
+- Updated the playback hint and added tests for looping, stopping after a repeat, and replacing a running loop.
+
 ## [1.0.3] - 2026-12-08
 
 ### Added
