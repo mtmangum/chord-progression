@@ -15,9 +15,22 @@ describe('progression playback', () => {
     expect(audio.play).toHaveBeenCalledTimes(3);
     await vi.advanceTimersByTimeAsync(1);
     expect(audio.play).toHaveBeenCalledTimes(4);
-    expect(step).toHaveBeenLastCalledWith({ progressionId: progression.id, index: 0, chord: progression.chords[0], voicing: progression.voicings[0] });
+    expect(step).toHaveBeenLastCalledWith({
+      progressionId: progression.id,
+      index: 0,
+      chord: progression.chords[0],
+      voicing: progression.voicings[0],
+    });
     await vi.advanceTimersByTimeAsync(3000);
-    expect(audio.play.mock.calls.map(([chord]) => chord.name)).toEqual(['C', 'F', 'G', 'C', 'F', 'G', 'C']);
+    expect(audio.play.mock.calls.map(([chord]) => chord.name)).toEqual([
+      'C',
+      'F',
+      'G',
+      'C',
+      'F',
+      'G',
+      'C',
+    ]);
     audio.play.mock.calls.forEach(([chord, voicing], index) => {
       expect(chord).toBe(progression.chords[index % 3]);
       expect(voicing).toBe(progression.voicings[index % 3]);
@@ -45,10 +58,20 @@ describe('progression playback', () => {
   it('does not schedule after a pending audio resume is cancelled', async () => {
     vi.useFakeTimers();
     let resolve!: () => void;
-    const audio = { play: vi.fn(() => new Promise<void>(r => { resolve = r; })), stop: vi.fn() };
+    const audio = {
+      play: vi.fn(
+        () =>
+          new Promise<void>((r) => {
+            resolve = r;
+          }),
+      ),
+      stop: vi.fn(),
+    };
     const player = new ProgressionPlayer(audio);
     const play = player.play(progression, 100, vi.fn(), vi.fn());
-    player.stop(); resolve(); await play;
+    player.stop();
+    resolve();
+    await play;
     await vi.advanceTimersByTimeAsync(10000);
     expect(audio.play).toHaveBeenCalledTimes(1);
   });
@@ -62,7 +85,13 @@ describe('progression playback', () => {
     await vi.advanceTimersByTimeAsync(3000);
     await player.play(replacement, 120, step, vi.fn());
     await vi.advanceTimersByTimeAsync(4000);
-    expect(audio.play.mock.calls.slice(4).map(([chord]) => chord.name)).toEqual(['C', 'G', 'Am', 'F', 'C']);
+    expect(audio.play.mock.calls.slice(4).map(([chord]) => chord.name)).toEqual([
+      'C',
+      'G',
+      'Am',
+      'F',
+      'C',
+    ]);
     expect(vi.getTimerCount()).toBe(1);
     player.stop();
   });
@@ -70,14 +99,20 @@ describe('progression playback', () => {
     vi.useFakeTimers();
     const audio = { play: vi.fn(), stop: vi.fn() };
     const step = vi.fn();
-    await new ProgressionPlayer(audio).play(new Progression('empty', '', '', []), 120, step, vi.fn());
+    await new ProgressionPlayer(audio).play(
+      new Progression('empty', '', '', []),
+      120,
+      step,
+      vi.fn(),
+    );
     expect(audio.play).not.toHaveBeenCalled();
     expect(step).toHaveBeenLastCalledWith(null);
     expect(vi.getTimerCount()).toBe(0);
   });
   it('reports audio failures and stops', async () => {
     const audio = { play: vi.fn().mockRejectedValue(new Error('Unavailable')), stop: vi.fn() };
-    const error = vi.fn(); const step = vi.fn();
+    const error = vi.fn();
+    const step = vi.fn();
     await new ProgressionPlayer(audio).play(progression, 100, step, error);
     expect(error).toHaveBeenCalledOnce();
     expect(step).toHaveBeenLastCalledWith(null);

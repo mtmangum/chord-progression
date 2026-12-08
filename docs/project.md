@@ -10,17 +10,27 @@ The app uses React for declarative rendering, TypeScript for explicit contracts,
 
 ```text
 src/
-  components/ChordDiagram.tsx   Accessible SVG fretboard
-  domain/music.ts              Note, Chord, MusicalKey, Progression
-  domain/SongExamples.ts       Sourced song references by progression
-  domain/GuitarVoicing.ts       Guitar shape and MIDI note calculation
-  hooks/useChordExplorer.ts    React state and service coordination
-  services/AudioEngine.ts      Web Audio resource ownership
+  components/
+    AppHeader.tsx          Brand and theme swatches
+    KeyControls.tsx        Key, scale mode, and tempo
+    ChordPalette.tsx       Diatonic chord selection
+    SelectedChord.tsx      Position controls and chord inspector
+    ProgressionsPanel.tsx  Progression rows and Play/Stop controls
+    ChordDiagram.tsx       Accessible SVG fretboard
+    SongExample.tsx        Stable random song selection and links
+  config/themes.ts         Theme options, defaults, and validation
+  domain/music.ts          Note, Chord, MusicalKey, Progression
+  domain/SongExamples.ts   Sourced song references by progression
+  domain/GuitarVoicing.ts  Guitar shapes and whole-loop voicing search
+  hooks/useChordExplorer.ts React state and service coordination
+  hooks/useTheme.ts        Saved theme preference and document appearance
+  services/ChordAudio.ts   Shared audio interface
+  services/AudioEngine.ts  Web Audio resource ownership
   services/ProgressionPlayer.ts Cancellable playback sequencing
-  App.tsx                      Application interface
-  main.tsx                     React entry point
-  styles.css                   Responsive visual system
-tests/                        Music theory and playback tests
+  App.tsx                  Application composition and status messages
+  main.tsx                 React entry point
+  styles.css               Responsive visual system
+tests/                     Domain, playback, and component contracts
 ```
 
 ## Object-oriented design
@@ -35,7 +45,7 @@ The domain uses composition and encapsulation. A `Chord` contains a `Note` and a
 
 `ProgressionPlayer` receives a `ChordAudio` implementation through its constructor. This dependency inversion lets tests substitute a simple fake audio service. The player sequences chords at two beats per chord and cancels timers and voices when stopped. Another generation counter prevents an old asynchronous step from rescheduling after a new playback request.
 
-React uses function components and a hook to connect these objects to UI state. Classes are used for domain behavior and resource ownership; a deep inheritance hierarchy would add no benefit here.
+React uses focused function components and a hook to connect these objects to UI state. `App` composes the panels; `useChordExplorer` owns the memoized key and progression data, playback actions, and a single chord/voicing selection object so those values cannot drift apart. `AppHeader` owns theme state locally, so theme selection does not rerender the explorer. Progression definitions use named fields, while voicing generation, deduplication, position filtering, and path extension live in separate methods. Classes are used for domain behavior and resource ownership; a deep inheritance hierarchy would add no benefit here.
 
 ## Interaction behavior
 
@@ -45,7 +55,7 @@ React uses function components and a hook to connect these objects to UI state. 
 4. Play a progression to highlight each chord and update the diagram as it sounds.
 5. The active progression’s Play button becomes Stop. Press it again to cancel the remaining sequence and silence active voices. Playing another row replaces the current loop and updates both buttons. There is no separate Stop button.
 
-The header groups the logo beside a stacked Chord Atlas title and Guitar chord reference subtitle. The logo is vertically centered against both lines, and the complete group is one home link, separate from the theme controls. The subtitle remains visible on mobile. The header theme swatches offer Light, Dark (green), Slate blue, Warm amber, Soft violet, and Graphite. Each tile previews its background and accent, with a checkmark and outline for the selected theme. Theme names appear on hover and keyboard focus, and every button has an accessible name and `aria-pressed` state. Larger touch targets and wrapping keep the controls usable on phones. Theme metadata and the TypeScript type are defined together in `useTheme.ts`; CSS variables define the full palettes. The choice is saved in local storage; if storage is blocked, the setting still works for the current session. Slate blue is the default and fallback for removed System preferences. Theme changes preserve playback and music selections.
+The header groups the logo beside a stacked Chord Atlas title and Guitar chord reference subtitle. The logo is vertically centered against both lines, and the complete group is one home link, separate from the theme controls. The subtitle remains visible on mobile. The header theme swatches offer Light, Dark (green), Slate blue, Warm amber, Soft violet, and Graphite. Each tile previews its background and accent, with a checkmark and outline for the selected theme. Theme names appear on hover and keyboard focus, and every button has an accessible name and `aria-pressed` state. Larger touch targets and wrapping keep the controls usable on phones. Theme metadata, validation, defaults, and the TypeScript type are defined together in `config/themes.ts`; CSS variables define the full palettes. The choice is saved in local storage; if storage is blocked, the setting still works for the current session. Slate blue is the default and fallback for removed System preferences. Theme changes preserve playback and music selections.
 
 Changing key, mode, or tempo stops playback. Changing mode retains the relative-key pairing from the original: C major switches to A natural minor. The harmonic minor progression uses a major V chord with the raised seventh; the main chord palette remains natural minor. Progressions loop continuously until stopped, replaced by another progression, or interrupted by selecting a chord or changing key, mode, or tempo. Changing tempo starts no new playback automatically.
 
@@ -53,7 +63,9 @@ All interaction uses native buttons and a labeled select. Selection is communica
 
 ## Verification
 
-Run `npm test` and `npm run build` before committing. Tests check every key in both modes, including progression variants, and verify that each voicing contains exactly the triad's pitch classes and fits within the four-fret diagram. Explicit cases cover accidentals and the harmonic minor dominant. Voicing tests validate every alternative and selected shape in every key, plus the D flat major vi–IV–I–V regression and its loop boundary. Playback tests also verify that diagram step data and audio receive the same voicing. Playback tests cover two-beat timing across multiple loops, stopping after a loop boundary, replacement without overlapping timers, empty progressions, cancellation during audio resume, and audio failure handling.
+Run `npm run check` before committing; it checks formatting, runs tests, checks TypeScript, and builds production assets. Use `npm run format` to apply the shared Prettier configuration. CI checks formatting before tests and deployment. Tests check every key in both modes, including progression variants, and verify that each voicing contains exactly the triad's pitch classes and fits within the four-fret diagram. Explicit cases cover accidentals and the harmonic minor dominant. Voicing tests validate every alternative and selected shape in every key, plus the D flat major vi–IV–I–V regression and its loop boundary. Playback tests also verify that diagram step data and audio receive the same voicing. Playback tests cover two-beat timing across multiple loops, stopping after a loop boundary, replacement without overlapping timers, empty progressions, cancellation during audio resume, and audio failure handling.
+
+Component rendering tests cover panel reading order, per-row Play/Stop labels, active-chord highlighting, song listening links, and rendering an explicit high-position voicing rather than a default shape.
 
 For manual verification, open `npm run dev`, inspect narrow and wide layouts, navigate controls with the keyboard, change both modes and several keys, and listen to individual chords and progressions. Verify Stop and changes of key/mode/tempo interrupt playback. Automated service tests do not verify browser audio output or visual layout.
 
@@ -63,11 +75,11 @@ For manual verification, open `npm run dev`, inspect narrow and wide layouts, na
 - Add preferred guitar shapes in `GuitarVoicing`, preserving chord-tone tests.
 - Implement `ChordAudio` to provide another synthesis or sample engine.
 - Add UI components while keeping theory out of presentation code.
-- Add persistence, alternate tunings, or seventh chords as explicit future features; these are not implemented yet.
+- Add saved practice sessions, alternate tunings, or seventh chords as explicit future features; these are not implemented yet.
 
 ## Runtime limits
 
-Audio requires a browser with Web Audio support and permission to play sound. The synthesis approximates a strum rather than a recorded guitar. Playback uses browser timers, so background tabs may be throttled. There is no persistence or service worker; an offline reload is not guaranteed. No API keys or external services are used by the running application.
+Audio requires a browser with Web Audio support and permission to play sound. The synthesis approximates a strum rather than a recorded guitar. Playback uses browser timers, so background tabs may be throttled. Practice sessions are not saved, and there is no service worker; an offline reload is not guaranteed. No API keys or external services are used by the running application.
 
 ## Song references and hosting
 

@@ -4,7 +4,7 @@ export type Mode = 'major' | 'minor';
 export type Quality = 'major' | 'minor' | 'diminished';
 const letters = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const naturals = [0, 2, 4, 5, 7, 9, 11];
-const modulo = (value: number) => (value % 12 + 12) % 12;
+const modulo = (value: number) => ((value % 12) + 12) % 12;
 
 /** Immutable, spelled pitch class; enharmonic names remain distinct. */
 export class Note {
@@ -25,10 +25,20 @@ export class Note {
 }
 
 export class Chord {
-  constructor(readonly root: Note, readonly quality: Quality, readonly degree: string) {}
-  get name(): string { return this.root.name + ({ major: '', minor: 'm', diminished: 'dim' }[this.quality]); }
+  constructor(
+    readonly root: Note,
+    readonly quality: Quality,
+    readonly degree: string,
+  ) {}
+  get name(): string {
+    return this.root.name + { major: '', minor: 'm', diminished: 'dim' }[this.quality];
+  }
   get notes(): readonly Note[] {
-    return [this.root, this.root.interval(2, this.quality === 'major' ? 4 : 3), this.root.interval(4, this.quality === 'diminished' ? 6 : 7)];
+    return [
+      this.root,
+      this.root.interval(2, this.quality === 'major' ? 4 : 3),
+      this.root.interval(4, this.quality === 'diminished' ? 6 : 7),
+    ];
   }
 }
 
@@ -47,39 +57,84 @@ const degrees: Record<Mode, string[]> = {
 export class MusicalKey {
   static readonly count = majorRoots.length;
   readonly root: Note;
-  constructor(readonly index: number, readonly mode: Mode) {
-    if (!Number.isInteger(index) || index < 0 || index >= MusicalKey.count) throw new Error('Invalid key index');
+  constructor(
+    readonly index: number,
+    readonly mode: Mode,
+  ) {
+    if (!Number.isInteger(index) || index < 0 || index >= MusicalKey.count)
+      throw new Error('Invalid key index');
     const majorRoot = new Note(majorRoots[index]);
     this.root = mode === 'major' ? majorRoot : majorRoot.interval(5, 9);
   }
-  get name(): string { return `${this.root.name} ${this.mode === 'major' ? 'major' : 'natural minor'}`; }
-  get label(): string { return this.root.name + (this.mode === 'minor' ? 'm' : ''); }
+  get name(): string {
+    return `${this.root.name} ${this.mode === 'major' ? 'major' : 'natural minor'}`;
+  }
+  get label(): string {
+    return this.root.name + (this.mode === 'minor' ? 'm' : '');
+  }
   get chords(): readonly Chord[] {
-    return (this.mode === 'major' ? majorIntervals : minorIntervals).map((interval, i) =>
-      new Chord(this.root.interval(i, interval), qualities[this.mode][i], degrees[this.mode][i]));
+    return (this.mode === 'major' ? majorIntervals : minorIntervals).map(
+      (interval, i) =>
+        new Chord(this.root.interval(i, interval), qualities[this.mode][i], degrees[this.mode][i]),
+    );
   }
 }
 
+interface ProgressionDefinition {
+  label: string;
+  style: string;
+  degrees: readonly number[];
+  harmonicDominant?: boolean;
+}
+
+const progressionDefinitions: Record<Mode, readonly ProgressionDefinition[]> = {
+  major: [
+    { label: 'I – IV – V', style: 'Blues / rock', degrees: [0, 3, 4] },
+    { label: 'I – V – vi – IV', style: 'Pop / rock', degrees: [0, 4, 5, 3] },
+    { label: 'ii – V – I', style: 'Jazz / pop', degrees: [1, 4, 0] },
+    { label: 'I – vi – IV – V', style: 'Classic pop', degrees: [0, 5, 3, 4] },
+    { label: 'vi – IV – I – V', style: 'Alternative rock', degrees: [5, 3, 0, 4] },
+  ],
+  minor: [
+    { label: 'i – VI – III – VII', style: 'Rock / alternative', degrees: [0, 5, 2, 6] },
+    { label: 'i – iv – v', style: 'Natural minor', degrees: [0, 3, 4] },
+    { label: 'i – VII – VI – VII', style: 'Rock', degrees: [0, 6, 5, 6] },
+    {
+      label: 'i – iv – V',
+      style: 'Harmonic minor · raised seventh',
+      degrees: [0, 3, 4],
+      harmonicDominant: true,
+    },
+  ],
+};
+
 export class Progression {
   readonly voicings: readonly GuitarVoicing[];
-  constructor(readonly id: string, readonly label: string, readonly style: string, readonly chords: readonly Chord[], position: FretboardPosition = 'auto') {
+  constructor(
+    readonly id: string,
+    readonly label: string,
+    readonly style: string,
+    readonly chords: readonly Chord[],
+    position: FretboardPosition = 'auto',
+  ) {
     this.voicings = GuitarVoicing.forProgression(chords, position);
   }
   static forKey(key: MusicalKey, position: FretboardPosition = 'auto'): Progression[] {
-    const c = key.chords;
-    const entries: [string, string, number[], boolean?][] = key.mode === 'major' ? [
-      ['I – IV – V', 'Blues / rock', [0, 3, 4]],
-      ['I – V – vi – IV', 'Pop / rock', [0, 4, 5, 3]],
-      ['ii – V – I', 'Jazz / pop', [1, 4, 0]],
-      ['I – vi – IV – V', 'Classic pop', [0, 5, 3, 4]],
-      ['vi – IV – I – V', 'Alternative rock', [5, 3, 0, 4]],
-    ] : [
-      ['i – VI – III – VII', 'Rock / alternative', [0, 5, 2, 6]],
-      ['i – iv – v', 'Natural minor', [0, 3, 4]],
-      ['i – VII – VI – VII', 'Rock', [0, 6, 5, 6]],
-      ['i – iv – V', 'Harmonic minor · raised seventh', [0, 3, 4], true],
-    ];
-    return entries.map(([label, style, indices, harmonic], i) => new Progression(`progression-${i}`, label, style,
-      indices.map(index => harmonic && index === 4 ? new Chord(c[index].root, 'major', 'V') : c[index]), position));
+    const chords = key.chords;
+    return progressionDefinitions[key.mode].map((definition, index) => {
+      const sequence = definition.degrees.map((degree) => {
+        const chord = chords[degree];
+        return definition.harmonicDominant && degree === 4
+          ? new Chord(chord.root, 'major', 'V')
+          : chord;
+      });
+      return new Progression(
+        `progression-${index}`,
+        definition.label,
+        definition.style,
+        sequence,
+        position,
+      );
+    });
   }
 }

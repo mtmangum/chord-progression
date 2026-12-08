@@ -17,14 +17,17 @@ Open the local URL printed by Vite, normally http://127.0.0.1:5173/.
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the development server with hot reload |
-| `npm run build` | Check TypeScript and build into `dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm run typecheck` | Check TypeScript without building |
-| `npm test` | Run the automated tests |
-| `npm run test:watch` | Run tests in watch mode |
+| Command                | Purpose                                                     |
+| ---------------------- | ----------------------------------------------------------- |
+| `npm run dev`          | Start the development server with hot reload                |
+| `npm run build`        | Check TypeScript and build into `dist/`                     |
+| `npm run preview`      | Preview the production build locally                        |
+| `npm run typecheck`    | Check TypeScript without building                           |
+| `npm test`             | Run the automated tests                                     |
+| `npm run test:watch`   | Run tests in watch mode                                     |
+| `npm run format`       | Format source, tests, configuration, and docs               |
+| `npm run format:check` | Verify formatting without changing files                    |
+| `npm run check`        | Run formatting, tests, TypeScript, and the production build |
 
 ## Features
 
@@ -39,13 +42,13 @@ Open the local URL printed by Vite, normally http://127.0.0.1:5173/.
 
 ## Architecture
 
-React components render the interface. Domain classes model notes, chords, keys, progressions, and guitar voicings. Dedicated services own audio resources and playback scheduling. A React hook coordinates UI state with those services.
+Focused React components render the header, key controls, chord palette, inspector, and progression rows. `App.tsx` composes them. Domain classes model notes, chords, keys, progressions, and guitar voicings. Dedicated services own audio resources and playback scheduling. A React hook coordinates UI state with those services and keeps each selected chord paired with its voicing. Theme configuration is separate from the hook that saves the preference.
 
 See [the project guide](docs/project.md) for the architecture, behavior, extension points, and verification approach. Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## Deployment
 
-GitHub Actions runs tests, builds, and deploys to GitHub Pages on every push to `main`. The workflow is in `.github/workflows/deploy-pages.yml`.
+GitHub Actions checks formatting, runs tests, builds, and deploys to GitHub Pages on every push to `main`. The workflow is in `.github/workflows/deploy-pages.yml`.
 
 For another host, run `npm ci` and `npm run build`, then serve `dist/` through any static web host. `npm run preview` is a local verification server. The relative Vite asset base also supports deployment under a repository subpath.
 

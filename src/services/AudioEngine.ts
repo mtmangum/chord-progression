@@ -1,9 +1,7 @@
-import { Chord } from '../domain/music';
+import type { Chord } from '../domain/music';
 import { GuitarVoicing } from '../domain/GuitarVoicing';
-export interface ChordAudio {
-  play(chord: Chord, voicing?: GuitarVoicing): Promise<void>;
-  stop(): void;
-}
+import type { ChordAudio } from './ChordAudio';
+
 /** Owns browser audio resources; created lazily after a user gesture. */
 export class AudioEngine implements ChordAudio {
   private context?: AudioContext;
@@ -26,7 +24,11 @@ export class AudioEngine implements ChordAudio {
       gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.3);
       oscillator.connect(gain).connect(context.destination);
       this.voices.add(oscillator);
-      oscillator.onended = () => { this.voices.delete(oscillator); oscillator.disconnect(); gain.disconnect(); };
+      oscillator.onended = () => {
+        this.voices.delete(oscillator);
+        oscillator.disconnect();
+        gain.disconnect();
+      };
       oscillator.start(start);
       oscillator.stop(start + 1.35);
     });

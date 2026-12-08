@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.17] - 2026-12-08
+
+### Changed
+
+- Split the application into focused header, key controls, chord palette, selected chord, and progression components.
+- Consolidated selected chord and voicing into one state value; moved derived progression data and Play/Stop coordination into the explorer hook.
+- Separated theme configuration from persistence and appearance effects, and extracted the shared audio interface from the browser engine.
+- Replaced positional progression-definition tuples with named fields.
+- Broke voicing generation and path search into smaller methods and removed repeated shape-identity scans.
+- Applied consistent formatting across source, tests, configuration, and docs; removed redundant header styles.
+
+### Added
+
+- Prettier configuration and format, format:check, and check scripts, with formatting checked in CI.
+- Component regression tests for reading order, playback controls, listening links, and selected voicing rendering.
+
 ## [1.0.16] - 2026-12-08
 
 ### Changed

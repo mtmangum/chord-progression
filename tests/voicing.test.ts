@@ -3,9 +3,13 @@ import { GuitarVoicing } from '../src/domain/GuitarVoicing';
 import { MusicalKey } from '../src/domain/music';
 import { Progression } from '../src/domain/music';
 
-const position = (voicing: GuitarVoicing) => Math.min(...voicing.frets.filter(fret => fret > 0));
-const travel = (voicings: readonly GuitarVoicing[]) => voicings.reduce((sum, voicing, index) =>
-  sum + Math.abs(position(voicing) - position(voicings[(index + 1) % voicings.length])), 0);
+const position = (voicing: GuitarVoicing) => Math.min(...voicing.frets.filter((fret) => fret > 0));
+const travel = (voicings: readonly GuitarVoicing[]) =>
+  voicings.reduce(
+    (sum, voicing, index) =>
+      sum + Math.abs(position(voicing) - position(voicings[(index + 1) % voicings.length])),
+    0,
+  );
 
 describe('progression guitar voicings', () => {
   it('uses complete triads and diagram-safe shapes for every candidate and every selected progression', () => {
@@ -16,11 +20,15 @@ describe('progression guitar voicings', () => {
           progression.chords.forEach((chord, chordIndex) => {
             const candidates = GuitarVoicing.candidates(chord);
             const chosen = progression.voicings[chordIndex];
-            expect(candidates.some(candidate => candidate.frets.join() === chosen.frets.join())).toBe(true);
+            expect(
+              candidates.some((candidate) => candidate.frets.join() === chosen.frets.join()),
+            ).toBe(true);
             for (const voicing of [...candidates, chosen]) {
-              expect([...new Set(voicing.midiNotes.map(note => note % 12))].sort()).toEqual(chord.notes.map(note => note.pitchClass).sort());
+              expect([...new Set(voicing.midiNotes.map((note) => note % 12))].sort()).toEqual(
+                chord.notes.map((note) => note.pitchClass).sort(),
+              );
               expect(voicing.frets).toHaveLength(6);
-              for (const fret of voicing.frets.filter(fret => fret > 0)) {
+              for (const fret of voicing.frets.filter((fret) => fret > 0)) {
                 expect(fret).toBeGreaterThanOrEqual(voicing.baseFret);
                 expect(fret).toBeLessThan(voicing.baseFret + 4);
               }
@@ -32,18 +40,22 @@ describe('progression guitar voicings', () => {
   });
   it('avoids the distant E-shape jumps in D flat major vi–IV–I–V, including the loop boundary', () => {
     const progression = Progression.forKey(new MusicalKey(7, 'major'))[4];
-    const defaults = progression.chords.map(chord => new GuitarVoicing(chord));
-    expect(progression.chords.map(chord => chord.name)).toEqual(['B♭m', 'G♭', 'D♭', 'A♭']);
+    const defaults = progression.chords.map((chord) => new GuitarVoicing(chord));
+    expect(progression.chords.map((chord) => chord.name)).toEqual(['B♭m', 'G♭', 'D♭', 'A♭']);
     expect(travel(progression.voicings)).toBeLessThan(travel(defaults));
     progression.voicings.forEach((voicing, index) => {
-      expect(Math.abs(position(voicing) - position(progression.voicings[(index + 1) % 4]))).toBeLessThanOrEqual(3);
+      expect(
+        Math.abs(position(voicing) - position(progression.voicings[(index + 1) % 4])),
+      ).toBeLessThanOrEqual(3);
     });
   });
   it('provides distinct low, middle, and high single-chord shapes in every key', () => {
     for (const mode of ['major', 'minor'] as const) {
       for (let index = 0; index < MusicalKey.count; index++) {
         for (const chord of new MusicalKey(index, mode).chords) {
-          const shapes = ['low', 'middle', 'high'].map(region => GuitarVoicing.forChord(chord, region as 'low' | 'middle' | 'high'));
+          const shapes = ['low', 'middle', 'high'].map((region) =>
+            GuitarVoicing.forChord(chord, region as 'low' | 'middle' | 'high'),
+          );
           expect(position(shapes[0]), chord.name).toBeLessThan(position(shapes[1]));
           expect(position(shapes[1]), chord.name).toBeLessThan(position(shapes[2]));
         }
@@ -61,12 +73,18 @@ describe('progression guitar voicings', () => {
               // Some triads have no standard shape inside the requested band; allow the nearest adjacent fret.
               expect(position(voicing)).toBeGreaterThanOrEqual(Math.max(1, low - 1));
               expect(position(voicing)).toBeLessThanOrEqual(high + 1);
-              for (const fret of voicing.frets.filter(fret => fret > 0)) {
+              for (const fret of voicing.frets.filter((fret) => fret > 0)) {
                 expect(fret).toBeGreaterThanOrEqual(voicing.baseFret);
                 expect(fret).toBeLessThan(voicing.baseFret + 4);
               }
-              expect(GuitarVoicing.candidates(chord, region).some(candidate => candidate.frets.join() === voicing.frets.join())).toBe(true);
-              expect([...new Set(voicing.midiNotes.map(note => note % 12))].sort()).toEqual(chord.notes.map(note => note.pitchClass).sort());
+              expect(
+                GuitarVoicing.candidates(chord, region).some(
+                  (candidate) => candidate.frets.join() === voicing.frets.join(),
+                ),
+              ).toBe(true);
+              expect([...new Set(voicing.midiNotes.map((note) => note % 12))].sort()).toEqual(
+                chord.notes.map((note) => note.pitchClass).sort(),
+              );
             });
           }
         }

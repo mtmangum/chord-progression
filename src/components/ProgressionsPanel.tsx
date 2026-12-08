@@ -1,0 +1,81 @@
+import type { GuitarVoicing } from '../domain/GuitarVoicing';
+import type { Chord, Progression } from '../domain/music';
+import type { PlaybackStep } from '../services/ProgressionPlayer';
+import { SongExample } from './SongExample';
+
+interface ProgressionsPanelProps {
+  progressions: readonly Progression[];
+  songSelectionKey: string;
+  step: PlaybackStep | null;
+  onInspect: (chord: Chord, voicing: GuitarVoicing) => void;
+  onToggle: (progression: Progression) => void;
+}
+
+interface ProgressionRowProps extends Omit<ProgressionsPanelProps, 'progressions'> {
+  progression: Progression;
+}
+
+function ProgressionRow({
+  progression,
+  songSelectionKey,
+  step,
+  onInspect,
+  onToggle,
+}: ProgressionRowProps) {
+  const isPlaying = step?.progressionId === progression.id;
+  const action = isPlaying ? 'Stop' : 'Play';
+
+  return (
+    <article className={`progression ${isPlaying ? 'is-playing' : ''}`}>
+      <div className="progression-info">
+        <h3>{progression.label}</h3>
+        <p>{progression.style}</p>
+      </div>
+      <SongExample key={`${songSelectionKey}-${progression.id}`} progression={progression} />
+      <div className="progression-actions">
+        <div className="sequence">
+          {progression.chords.map((chord, index) => (
+            <button
+              key={index}
+              className={isPlaying && step.index === index ? 'playing' : ''}
+              aria-label={`${chord.name}, chord ${index + 1} in ${progression.label}`}
+              onClick={() => onInspect(chord, progression.voicings[index])}
+            >
+              {chord.name}
+            </button>
+          ))}
+        </div>
+        <button
+          className="play-button"
+          aria-label={`${action} ${progression.label}`}
+          onClick={() => onToggle(progression)}
+        >
+          <span aria-hidden="true">{isPlaying ? '■' : '▶'}</span>
+          <span>{action}</span>
+        </button>
+      </div>
+    </article>
+  );
+}
+
+export function ProgressionsPanel({ progressions, ...rowProps }: ProgressionsPanelProps) {
+  return (
+    <section className="panel progressions-panel" aria-labelledby="progression-title">
+      <div className="section-heading">
+        <h2 id="progression-title">Common progressions</h2>
+      </div>
+      <div className="progressions">
+        {progressions.map((progression) => (
+          <ProgressionRow key={progression.id} progression={progression} {...rowProps} />
+        ))}
+      </div>
+      <p className="hint progression-hint">
+        Two beats per chord · Loops until stopped.
+        <span className="song-example-note">
+          {' '}
+          Song examples follow the pattern, not your selected key.
+        </span>
+      </p>
+    </section>
+  );
+}
