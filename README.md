@@ -31,7 +31,7 @@ Open the local URL printed by Vite, normally http://127.0.0.1:5173/.
 - Major and natural minor chords in 12 keys, with correctly spelled accidentals.
 - Auto, Low, Middle, and High position choices for exploring shapes across the fretboard.
 - Standard-tuning guitar diagrams, chord notes, open strings, and muted strings. Progression shapes minimize movement around the fretboard, including the loop boundary.
-- Common progressions, including a harmonic minor dominant variation, with one randomly selected song from three sourced examples per progression when the panel has enough width.
+- Common progressions, including a harmonic minor dominant variation, with one randomly selected song from three sourced examples per progression when the panel has enough width. Titles open song-specific YouTube searches; Analysis links provide the theory sources.
 - Synthesized strumming and progression playback at 60–140 BPM, two beats per chord, looping until stopped with each row’s Play/Stop toggle.
 - Clickable theme swatches for Light, green, Slate blue, Warm amber, Soft violet, and Graphite palettes, with a saved preference.
 - Responsive layout, keyboard controls, visible focus, accessible diagram labels, and playback announcements.

@@ -60,6 +60,11 @@ export class SongExamples {
     ],
   };
 
+  static listeningUrl(song: SongExample): string {
+    const query = encodeURIComponent(`${song.artist} ${song.title} official audio`);
+    return `https://www.youtube.com/results?search_query=${query}`;
+  }
+
   static forProgression(progression: Progression): readonly SongExample[] {
     return this.examples[progression.label] ?? [];
   }

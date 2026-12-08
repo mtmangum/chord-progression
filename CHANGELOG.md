@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.16] - 2026-12-08
+
+### Changed
+
+- Song titles now open a YouTube search specific to the song and artist.
+- Moved the shared music-theory references to explicitly labeled Analysis links beside the notes.
+
 ## [1.0.15] - 2026-12-08
 
 ### Changed

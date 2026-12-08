@@ -300,3 +300,5 @@ h2 { font-size: 19px; letter-spacing: -.4px; margin: 0; font-weight: 650; }
   .theme-swatch { width: 40px; height: 40px; min-height: 40px; }
   .masthead { flex-wrap: wrap; gap: 12px; padding-block: 12px; }
 }
+
+.song-example .song-source { color: var(--muted); margin-left: 5px; text-decoration-style: dotted; }
