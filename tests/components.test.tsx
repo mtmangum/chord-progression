@@ -54,8 +54,11 @@ describe('application component contracts', () => {
         position="high"
         onPositionChange={vi.fn()}
         onHear={vi.fn()}
+        onVoicingChange={vi.fn()}
       />,
     );
+    expect(markup).toContain('aria-label="Other guitar voicings"');
+    expect(markup.match(/class="voicing-option"/g)).toHaveLength(2);
     expect(voicing.frets).not.toEqual(new GuitarVoicing(chord).frets);
     expect(markup).toContain(
       `Frets from low E to high E: ${voicing.frets.map((fret) => (fret < 0 ? 'muted' : fret)).join(', ')}`,

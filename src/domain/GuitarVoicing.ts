@@ -133,6 +133,32 @@ export class GuitarVoicing {
     return unique.filter((choice) => distance(choice) === nearest);
   }
 
+  static alternatives(
+    chord: Chord,
+    current: GuitarVoicing,
+    position: FretboardPosition = 'auto',
+  ): readonly GuitarVoicing[] {
+    const identity = current.frets.join(',');
+    const preferred = this.candidates(chord, position);
+    const preferredIds = new Set(preferred.map((candidate) => candidate.frets.join(',')));
+    const candidates = new Map(
+      [...preferred, ...this.candidates(chord), ...this.triadCandidates(chord)].map((candidate) => [
+        candidate.frets.join(','),
+        candidate,
+      ]),
+    );
+    return [...candidates.values()]
+      .filter((candidate) => candidate.frets.join(',') !== identity)
+      .sort(
+        (left, right) =>
+          Number(preferredIds.has(right.frets.join(','))) -
+            Number(preferredIds.has(left.frets.join(','))) ||
+          current.movementTo(left) - current.movementTo(right) ||
+          left.effort - right.effort,
+      )
+      .slice(0, 2);
+  }
+
   static forChord(chord: Chord, position: FretboardPosition = 'auto'): GuitarVoicing {
     if (position === 'auto') return new GuitarVoicing(chord);
     const [low, high] = regions[position];

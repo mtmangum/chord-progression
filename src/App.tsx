@@ -24,6 +24,7 @@ export default function App() {
           position={app.position}
           onPositionChange={app.changePosition}
           onHear={app.hearSelected}
+          onVoicingChange={(voicing) => app.inspect(app.selection.chord, voicing)}
         />
         <ProgressionsPanel
           progressions={app.progressions}

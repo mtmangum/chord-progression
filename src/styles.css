@@ -307,10 +307,12 @@ main {
 }
 .detail {
   grid-area: detail;
+  align-self: stretch;
 }
 .chord-panel,
 .progressions-panel {
   padding: 14px 16px 12px;
+  align-self: stretch;
 }
 .section-heading {
   display: flex;
@@ -444,8 +446,14 @@ h2 {
   margin-top: 0;
 }
 .detail {
+  display: flex;
+  flex-direction: column;
   padding: 16px;
   text-align: center;
+}
+.detail > .diagram {
+  width: 155px;
+  flex-shrink: 0;
 }
 .eyebrow {
   font-size: 12px;
@@ -494,7 +502,7 @@ h2 {
   fill: var(--accent);
 }
 .diagram text {
-  font: 12px system-ui;
+  font: 14px system-ui;
   fill: var(--muted);
 }
 .fret-values {
@@ -603,6 +611,7 @@ h2 {
     grid-template-areas: 'chords' 'detail' 'progressions';
   }
   .detail {
+    align-self: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 150px;
     column-gap: 16px;
@@ -840,4 +849,45 @@ h2 {
   color: var(--muted);
   margin-left: 5px;
   text-decoration-style: dotted;
+}
+
+.alternate-voicings {
+  margin-top: auto;
+  padding-top: 12px;
+}
+.alternate-voicings h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+.alternate-list {
+  display: grid;
+  gap: 6px;
+}
+.voicing-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 9px;
+  background: var(--chord);
+}
+.voicing-option span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.voicing-option code {
+  color: var(--accent);
+  font-size: 12px;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .detail .alternate-voicings {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    padding-top: 12px;
+  }
 }

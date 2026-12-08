@@ -91,6 +91,27 @@ describe('progression guitar voicings', () => {
       }
     }
   });
+  it('offers distinct alternate voicings without repeating the active shape', () => {
+    for (const region of ['auto', 'low', 'middle', 'high'] as const) {
+      for (const mode of ['major', 'minor'] as const) {
+        for (let index = 0; index < MusicalKey.count; index++) {
+          for (const chord of new MusicalKey(index, mode).chords) {
+            const current = GuitarVoicing.forChord(chord, region);
+            const alternatives = GuitarVoicing.alternatives(chord, current, region);
+            expect(alternatives).toHaveLength(2);
+            const identities = alternatives.map((alternative) => alternative.frets.join(','));
+            expect(identities).not.toContain(current.frets.join(','));
+            expect(new Set(identities).size).toBe(identities.length);
+            for (const alternative of alternatives) {
+              expect([...new Set(alternative.midiNotes.map((note) => note % 12))].sort()).toEqual(
+                chord.notes.map((note) => note.pitchClass).sort(),
+              );
+            }
+          }
+        }
+      }
+    }
+  });
   it('handles empty and single-chord progressions', () => {
     expect(GuitarVoicing.forProgression([])).toEqual([]);
     const chord = new MusicalKey(0, 'major').chords[0];

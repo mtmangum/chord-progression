@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.19] - 2026-12-08
+
+### Added
+
+- Two clickable alternate guitar voicings beneath the selected chord diagram, with fret positions and six-string fret notation.
+- Alternative selection prefers the current fretboard region and nearby shapes, with other-region fallbacks when necessary.
+- Tests for distinct, valid alternatives in every key and position.
+
+### Changed
+
+- Stretched the desktop Selected chord card to align with the combined height of the chord palette and progression panels.
+- Kept natural card sizing and the existing panel order on mobile.
+- Compacted the main diagram and enlarged its string/fret labels to retain readability.
+
 ## [1.0.18] - 2026-12-08
 
 ### Changed
