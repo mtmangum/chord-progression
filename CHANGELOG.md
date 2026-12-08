@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.7] - 2026-12-08
+
+### Changed
+
+- Reordered wide-screen progression rows to show progression/genre, song example, chord buttons, then Play.
+
 ## [1.0.6] - 2026-12-08
 
 ### Added
