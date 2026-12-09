@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GuitarVoicing } from '../src/domain/GuitarVoicing';
-import { MusicalKey } from '../src/domain/music';
-import { Progression } from '../src/domain/music';
+import { VoicedProgression } from '../src/domain/VoicedProgression';
+import { MusicalKey } from '../src/theory';
 
 const position = (voicing: GuitarVoicing) => Math.min(...voicing.frets.filter((fret) => fret > 0));
 const travel = (voicings: readonly GuitarVoicing[]) =>
@@ -15,7 +15,7 @@ describe('progression guitar voicings', () => {
   it('uses complete triads and diagram-safe shapes for every candidate and every selected progression', () => {
     for (const mode of ['major', 'minor'] as const) {
       for (let index = 0; index < MusicalKey.count; index++) {
-        for (const progression of Progression.forKey(new MusicalKey(index, mode))) {
+        for (const progression of VoicedProgression.forKey(new MusicalKey(index, mode))) {
           expect(progression.voicings).toHaveLength(progression.chords.length);
           progression.chords.forEach((chord, chordIndex) => {
             const candidates = GuitarVoicing.candidates(chord);
@@ -39,7 +39,7 @@ describe('progression guitar voicings', () => {
     }
   });
   it('avoids the distant E-shape jumps in D flat major vi–IV–I–V, including the loop boundary', () => {
-    const progression = Progression.forKey(new MusicalKey(7, 'major'))[4];
+    const progression = VoicedProgression.forKey(new MusicalKey(7, 'major'))[4];
     const defaults = progression.chords.map((chord) => new GuitarVoicing(chord));
     expect(progression.chords.map((chord) => chord.name)).toEqual(['B♭m', 'G♭', 'D♭', 'A♭']);
     expect(travel(progression.voicings)).toBeLessThan(travel(defaults));
@@ -66,7 +66,7 @@ describe('progression guitar voicings', () => {
     for (const region of ['low', 'middle', 'high'] as const) {
       for (const mode of ['major', 'minor'] as const) {
         for (let index = 0; index < MusicalKey.count; index++) {
-          for (const progression of Progression.forKey(new MusicalKey(index, mode), region)) {
+          for (const progression of VoicedProgression.forKey(new MusicalKey(index, mode), region)) {
             progression.chords.forEach((chord, chordIndex) => {
               const voicing = progression.voicings[chordIndex];
               const [low, high] = { low: [1, 4], middle: [5, 8], high: [9, 15] }[region];

@@ -1,4 +1,4 @@
-import type { Chord } from './music';
+import type { Chord } from '../theory';
 
 export const fretboardPositions = [
   { value: 'auto', label: 'Auto' },

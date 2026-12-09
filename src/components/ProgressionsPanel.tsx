@@ -1,23 +1,24 @@
 import type { GuitarVoicing } from '../domain/GuitarVoicing';
-import type { Chord, Progression } from '../domain/music';
+import type { VoicedProgression } from '../domain/VoicedProgression';
+import type { Chord } from '../theory';
 import type { PlaybackStep } from '../services/ProgressionPlayer';
 import { SongExample } from './SongExample';
 
 interface ProgressionsPanelProps {
-  progressions: readonly Progression[];
+  progressions: readonly VoicedProgression[];
   tempo: number;
   onTempoChange: (tempo: number) => void;
   songSelectionKey: string;
   step: PlaybackStep | null;
   onInspect: (chord: Chord, voicing: GuitarVoicing) => void;
-  onToggle: (progression: Progression) => void;
+  onToggle: (progression: VoicedProgression) => void;
 }
 
 interface ProgressionRowProps extends Omit<
   ProgressionsPanelProps,
   'progressions' | 'tempo' | 'onTempoChange'
 > {
-  progression: Progression;
+  progression: VoicedProgression;
 }
 
 function ProgressionRow({
@@ -36,7 +37,10 @@ function ProgressionRow({
         <h3>{progression.label}</h3>
         <p>{progression.style}</p>
       </div>
-      <SongExample key={`${songSelectionKey}-${progression.id}`} progression={progression} />
+      <SongExample
+        key={`${songSelectionKey}-${progression.id}`}
+        progression={progression.progression}
+      />
       <div className="progression-actions">
         <div className="sequence">
           {progression.chords.map((chord, index) => (

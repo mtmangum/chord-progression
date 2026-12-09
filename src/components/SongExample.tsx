@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Progression } from '../domain/music';
+import type { Progression } from '../theory';
 import { SongExamples } from '../domain/SongExamples';
 
 export function SongExample({ progression }: { progression: Progression }) {

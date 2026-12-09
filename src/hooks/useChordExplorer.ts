@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { GuitarVoicing, type FretboardPosition } from '../domain/GuitarVoicing';
-import { MusicalKey, Progression, type Chord, type Mode } from '../domain/music';
+import { VoicedProgression } from '../domain/VoicedProgression';
+import { MusicalKey, type Chord, type Mode } from '../theory';
 import { AudioEngine } from '../services/AudioEngine';
 import { ProgressionPlayer, type PlaybackStep } from '../services/ProgressionPlayer';
 
@@ -24,7 +25,7 @@ export function useChordExplorer() {
   const [position, setPosition] = useState<FretboardPosition>('auto');
   const [tempo, setTempo] = useState(100);
   const key = useMemo(() => new MusicalKey(keyIndex, mode), [keyIndex, mode]);
-  const progressions = useMemo(() => Progression.forKey(key, position), [key, position]);
+  const progressions = useMemo(() => VoicedProgression.forKey(key, position), [key, position]);
   const [selection, setSelection] = useState(() => selectChord(key.chords[0], position));
   const [step, setStep] = useState<PlaybackStep | null>(null);
   const [error, setError] = useState('');
@@ -56,7 +57,7 @@ export function useChordExplorer() {
     if (next) setSelection({ chord: next.chord, voicing: next.voicing });
   };
 
-  const toggleProgression = (progression: Progression) => {
+  const toggleProgression = (progression: VoicedProgression) => {
     if (step?.progressionId === progression.id) {
       stop();
       return;

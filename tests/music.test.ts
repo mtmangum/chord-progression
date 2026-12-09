@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Chord, MusicalKey, Note, Progression } from '../src/domain/music';
+import { Chord, MusicalKey, Note, Progression } from '../src/theory';
 import { GuitarVoicing } from '../src/domain/GuitarVoicing';
 
 describe('music theory and guitar voicings', () => {

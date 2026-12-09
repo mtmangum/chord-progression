@@ -1,5 +1,6 @@
 import type { GuitarVoicing } from '../domain/GuitarVoicing';
-import type { Chord, Progression } from '../domain/music';
+import type { VoicedProgression } from '../domain/VoicedProgression';
+import type { Chord } from '../theory';
 import type { ChordAudio } from './ChordAudio';
 export type PlaybackStep = {
   progressionId: string;
@@ -18,7 +19,7 @@ export class ProgressionPlayer {
     this.audio.stop();
   }
   async play(
-    progression: Progression,
+    progression: VoicedProgression,
     bpm: number,
     onStep: (step: PlaybackStep | null) => void,
     onError: (error: unknown) => void,

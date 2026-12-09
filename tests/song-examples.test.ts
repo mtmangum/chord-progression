@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MusicalKey, Progression } from '../src/domain/music';
+import { MusicalKey, Progression } from '../src/theory';
 import { SongExamples } from '../src/domain/SongExamples';
 
 describe('song example selection', () => {

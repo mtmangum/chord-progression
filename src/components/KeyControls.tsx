@@ -1,4 +1,4 @@
-import { MusicalKey, type Mode } from '../domain/music';
+import { MusicalKey, type Mode } from '../theory';
 
 interface KeyControlsProps {
   musicalKey: MusicalKey;

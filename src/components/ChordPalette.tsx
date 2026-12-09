@@ -1,4 +1,4 @@
-import type { Chord, MusicalKey } from '../domain/music';
+import type { Chord, MusicalKey } from '../theory';
 
 interface ChordPaletteProps {
   musicalKey: MusicalKey;

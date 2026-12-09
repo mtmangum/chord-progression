@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MusicalKey, Progression } from '../src/domain/music';
+import { VoicedProgression } from '../src/domain/VoicedProgression';
+import { MusicalKey, Progression } from '../src/theory';
 import { ProgressionPlayer } from '../src/services/ProgressionPlayer';
-const progression = Progression.forKey(new MusicalKey(0, 'major'))[0];
+const progression = VoicedProgression.forKey(new MusicalKey(0, 'major'))[0];
 afterEach(() => vi.useRealTimers());
 describe('progression playback', () => {
   it('loops at two beats per chord until stopped', async () => {
@@ -79,7 +80,7 @@ describe('progression playback', () => {
     vi.useFakeTimers();
     const audio = { play: vi.fn().mockResolvedValue(undefined), stop: vi.fn() };
     const player = new ProgressionPlayer(audio);
-    const replacement = Progression.forKey(new MusicalKey(0, 'major'))[1];
+    const replacement = VoicedProgression.forKey(new MusicalKey(0, 'major'))[1];
     const step = vi.fn();
     await player.play(progression, 120, step, vi.fn());
     await vi.advanceTimersByTimeAsync(3000);
@@ -100,7 +101,7 @@ describe('progression playback', () => {
     const audio = { play: vi.fn(), stop: vi.fn() };
     const step = vi.fn();
     await new ProgressionPlayer(audio).play(
-      new Progression('empty', '', '', []),
+      new VoicedProgression(new Progression('empty', '', '', [])),
       120,
       step,
       vi.fn(),

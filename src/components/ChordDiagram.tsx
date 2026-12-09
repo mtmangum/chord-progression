@@ -1,5 +1,5 @@
 import { GuitarVoicing } from '../domain/GuitarVoicing';
-import type { Chord } from '../domain/music';
+import type { Chord } from '../theory';
 
 export type ChordTone = 'root' | 'third' | 'fifth';
 const toneLabels: Record<ChordTone, string> = { root: 'R', third: '3', fifth: '5' };

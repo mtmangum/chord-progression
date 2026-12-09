@@ -1,5 +1,5 @@
 import { fretboardPositions, type FretboardPosition, GuitarVoicing } from '../domain/GuitarVoicing';
-import type { Chord } from '../domain/music';
+import type { Chord } from '../theory';
 import { ChordDiagram, ChordLegend } from './ChordDiagram';
 
 interface SelectedChordProps {

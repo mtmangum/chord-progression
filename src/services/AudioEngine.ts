@@ -1,4 +1,4 @@
-import type { Chord } from '../domain/music';
+import type { Chord } from '../theory';
 import { GuitarVoicing } from '../domain/GuitarVoicing';
 import type { ChordAudio } from './ChordAudio';
 

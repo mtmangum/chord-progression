@@ -1,4 +1,4 @@
-import { GuitarVoicing, type FretboardPosition } from './GuitarVoicing';
+/** Instrument-independent music theory. Must not import from outside src/theory. */
 
 export type Mode = 'major' | 'minor';
 export type Quality = 'major' | 'minor' | 'diminished';
@@ -115,17 +115,13 @@ const progressionDefinitions: Record<Mode, readonly ProgressionDefinition[]> = {
 };
 
 export class Progression {
-  readonly voicings: readonly GuitarVoicing[];
   constructor(
     readonly id: string,
     readonly label: string,
     readonly style: string,
     readonly chords: readonly Chord[],
-    position: FretboardPosition = 'auto',
-  ) {
-    this.voicings = GuitarVoicing.forProgression(chords, position);
-  }
-  static forKey(key: MusicalKey, position: FretboardPosition = 'auto'): Progression[] {
+  ) {}
+  static forKey(key: MusicalKey): Progression[] {
     const chords = key.chords;
     return progressionDefinitions[key.mode].map((definition, index) => {
       const sequence = definition.degrees.map((degree) => {
@@ -134,13 +130,7 @@ export class Progression {
           ? new Chord(chord.root, 'major', 'V')
           : chord;
       });
-      return new Progression(
-        `progression-${index}`,
-        definition.label,
-        definition.style,
-        sequence,
-        position,
-      );
+      return new Progression(`progression-${index}`, definition.label, definition.style, sequence);
     });
   }
 }

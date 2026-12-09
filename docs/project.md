@@ -19,9 +19,11 @@ src/
     ChordDiagram.tsx       Accessible SVG fretboard
     SongExample.tsx        Stable random song selection and links
   config/themes.ts         Theme options, defaults, and validation
-  domain/music.ts          Note, Chord, MusicalKey, Progression
+  theory/music.ts          Note, Chord, MusicalKey, Progression (instrument-independent)
+  theory/index.ts          Public entry point for the theory module
   domain/SongExamples.ts   Sourced song references by progression
   domain/GuitarVoicing.ts  Guitar shapes and whole-loop voicing search
+  domain/VoicedProgression.ts A theory Progression paired with its chosen guitar voicings
   hooks/useChordExplorer.ts React state and service coordination
   hooks/useTheme.ts        Saved theme preference and document appearance
   services/ChordAudio.ts   Shared audio interface
@@ -35,11 +37,13 @@ tests/                     Domain, playback, and component contracts
 
 ## Object-oriented design
 
+`src/theory` holds instrument-independent theory and imports nothing outside itself; `tests/theory-boundary.test.ts` enforces this so the module can be shared with other apps (the arpeggio sister app in `~/Projects/arpeggios` started from a copy). Guitar-specific behavior lives in `src/domain`. `Progression` is pure theory (id, label, style, chords); `VoicedProgression` wraps one and adds the voicings.
+
 The domain uses composition and encapsulation. A `Chord` contains a `Note` and a quality; a `MusicalKey` produces its diatonic chords; a `Progression` contains an ordered chord sequence. Derived values are exposed through getters instead of duplicated mutable state. Domain objects expose readonly properties and have no dependencies on React or browser APIs.
 
 `Note` validates spelled pitches and computes intervals using both letter distance and semitone distance. This preserves enharmonic spelling: F sharp major contains E sharp, and its diminished triad is spelled E sharp, G sharp, B. Double sharps and flats are supported.
 
-`GuitarVoicing` chooses a familiar default shape for isolated chords. For progressions, it generates alternative open and movable shapes rooted on the sixth/fifth/fourth strings for major/minor chords and fifth/fourth strings for diminished chords. A dynamic-programming search selects a whole-loop path that favors nearby hand positions, smaller string-by-string fret changes, and lower, compact shapes. The cost includes the final-to-first transition so repeating playback does not introduce a large jump at the loop boundary. Each `Progression` owns the chosen voicings; its chord buttons, player, audio service, diagram, fret labels, and Hear chord action share those instances. The candidate library is deliberately limited to these standard shape families, so this is a practical movement heuristic rather than a guarantee of the easiest possible fingering. It converts frets into MIDI pitches using standard tuning (40, 45, 50, 55, 59, 64). Muted strings use -1; open strings use 0. Its base fret keeps the diagram aligned with the actual shape. Diagrams show fret positions rather than numbered finger assignments; some shapes require a barre.
+`GuitarVoicing` chooses a familiar default shape for isolated chords. For progressions, it generates alternative open and movable shapes rooted on the sixth/fifth/fourth strings for major/minor chords and fifth/fourth strings for diminished chords. A dynamic-programming search selects a whole-loop path that favors nearby hand positions, smaller string-by-string fret changes, and lower, compact shapes. The cost includes the final-to-first transition so repeating playback does not introduce a large jump at the loop boundary. Each `VoicedProgression` owns the chosen voicings; its chord buttons, player, audio service, diagram, fret labels, and Hear chord action share those instances. The candidate library is deliberately limited to these standard shape families, so this is a practical movement heuristic rather than a guarantee of the easiest possible fingering. It converts frets into MIDI pitches using standard tuning (40, 45, 50, 55, 59, 64). Muted strings use -1; open strings use 0. Its base fret keeps the diagram aligned with the actual shape. Diagrams show fret positions rather than numbered finger assignments; some shapes require a barre.
 
 `AudioEngine` implements the `ChordAudio` interface and owns the audio context and oscillator lifecycle. It creates the context only in response to an audio interaction. Each string uses a triangle oscillator with a short attack and decay, offset slightly to simulate a strum. A generation counter prevents stale asynchronous resume operations from scheduling notes after cancellation. Finished nodes disconnect from the audio graph.
 

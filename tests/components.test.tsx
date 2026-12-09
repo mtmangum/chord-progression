@@ -4,7 +4,8 @@ import App from '../src/App';
 import { ProgressionsPanel } from '../src/components/ProgressionsPanel';
 import { SelectedChord } from '../src/components/SelectedChord';
 import { GuitarVoicing } from '../src/domain/GuitarVoicing';
-import { MusicalKey, Progression } from '../src/domain/music';
+import { VoicedProgression } from '../src/domain/VoicedProgression';
+import { MusicalKey } from '../src/theory';
 
 describe('application component contracts', () => {
   it('keeps the chord palette, selected chord, and progressions in reading order', () => {
@@ -22,7 +23,7 @@ describe('application component contracts', () => {
   });
 
   it('renders Stop only for the active progression and highlights its active chord', () => {
-    const progressions = Progression.forKey(new MusicalKey(0, 'major'));
+    const progressions = VoicedProgression.forKey(new MusicalKey(0, 'major'));
     const active = progressions[0];
     const markup = renderToStaticMarkup(
       <ProgressionsPanel

@@ -1,4 +1,4 @@
-import type { Progression } from './music';
+import type { Progression } from '../theory';
 
 export interface SongExample {
   readonly title: string;

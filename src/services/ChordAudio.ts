@@ -1,5 +1,5 @@
 import type { GuitarVoicing } from '../domain/GuitarVoicing';
-import type { Chord } from '../domain/music';
+import type { Chord } from '../theory';
 
 /** Shared contract for synthesis and playback, independent of the browser audio engine. */
 export interface ChordAudio {
