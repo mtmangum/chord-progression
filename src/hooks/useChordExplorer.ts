@@ -21,6 +21,9 @@ function selectChord(
   return { chord, base, voicing: GuitarVoicing.forChord(chord, position, inversion) };
 }
 
+/** The key's tonic in the octave from C3 to B3, a comfortable pitch for a single note. */
+const tonicMidi = (key: MusicalKey) => 48 + key.root.pitchClass;
+
 const audioError =
   'Audio is unavailable. Check that your browser supports Web Audio and allows sound.';
 
@@ -63,13 +66,15 @@ export function useChordExplorer() {
     void audio.play(chord, voicing).catch(fail);
   };
 
-  const changeKey = (index: number, nextMode: Mode = mode) => {
+  const changeKey = (index: number, nextMode?: Mode) => {
+    const resolvedMode = nextMode ?? mode;
+    const nextKey = new MusicalKey(index, resolvedMode);
     stop();
     setKeyIndex(index);
-    setMode(nextMode);
-    setSelection(
-      selectChord(new MusicalKey(index, nextMode).chordsFor(extension)[0], position, inversion),
-    );
+    setMode(resolvedMode);
+    setSelection(selectChord(nextKey.chordsFor(extension)[0], position, inversion));
+    // A key button sounds the tonic; the Major / Natural minor switch is silent.
+    if (nextMode === undefined) void audio.playNotes([tonicMidi(nextKey)]).catch(fail);
   };
 
   const onPlaybackStep = (next: PlaybackStep | null) => {

@@ -9,13 +9,17 @@ export class AudioEngine implements ChordAudio {
   private output?: AudioNode;
   private generation = 0;
   async play(chord: Chord, voicing?: GuitarVoicing): Promise<void> {
+    return this.playNotes((voicing ?? new GuitarVoicing(chord)).midiNotes);
+  }
+  /** Strums MIDI notes from the first to the last, 35 ms apart. */
+  async playNotes(midis: readonly number[]): Promise<void> {
     const generation = this.generation;
     this.context ??= new AudioContext();
     await this.context.resume();
     if (generation !== this.generation) return;
     const context = this.context;
     const output = this.getOutput(context);
-    (voicing ?? new GuitarVoicing(chord)).midiNotes.forEach((midi, index) => {
+    midis.forEach((midi, index) => {
       const start = context.currentTime + index * 0.035;
       const oscillator = context.createOscillator();
       const gain = context.createGain();

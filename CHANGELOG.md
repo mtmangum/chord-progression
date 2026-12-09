@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.29] - 2026-12-09
+
+### Fixed
+
+- Key buttons now sound the key's tonic (a single note in the C3–B3 octave), as on the Arpeggio Atlas site. They were silent. The Major / Natural minor switch stays silent.
+
 ## [1.0.28] - 2026-12-09
 
 ### Fixed
