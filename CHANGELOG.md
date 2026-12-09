@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.28] - 2026-12-09
+
+### Fixed
+
+- Styled the Variation menu with the theme's panel, border, and text colors instead of the browser's default grey control.
+
 ## [1.0.27] - 2026-12-09
 
 ### Changed
