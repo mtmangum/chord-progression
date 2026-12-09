@@ -22,7 +22,7 @@ export class AudioEngine implements ChordAudio {
       oscillator.type = 'triangle';
       oscillator.frequency.value = 440 * 2 ** ((midi - 69) / 12);
       gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(0.2, start + 0.012);
+      gain.gain.linearRampToValueAtTime(0.3,start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.3);
       oscillator.connect(gain).connect(output);
       this.voices.add(oscillator);
@@ -35,14 +35,20 @@ export class AudioEngine implements ChordAudio {
       oscillator.stop(start + 1.35);
     });
   }
-  /** Shared master chain: a compressor keeps stacked voices from clipping at the higher per-voice level. */
+  /** Shared master chain: gain boost followed by a limiter so stacked voices don't clip. */
   private getOutput(context: AudioContext): AudioNode {
     if (!this.output) {
-      const compressor = context.createDynamicsCompressor();
+      // Boost first, then limit: the compressor acts as a ceiling rather than squashing the level.
       const master = context.createGain();
-      master.gain.value = 0.9;
-      compressor.connect(master).connect(context.destination);
-      this.output = compressor;
+      master.gain.value = 2;
+      const limiter = context.createDynamicsCompressor();
+      limiter.threshold.value = -3;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.15;
+      master.connect(limiter).connect(context.destination);
+      this.output = master;
     }
     return this.output;
   }
