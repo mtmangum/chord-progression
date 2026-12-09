@@ -6,6 +6,7 @@ import type { ChordAudio } from './ChordAudio';
 export class AudioEngine implements ChordAudio {
   private context?: AudioContext;
   private voices = new Set<OscillatorNode>();
+  private output?: AudioNode;
   private generation = 0;
   async play(chord: Chord, voicing?: GuitarVoicing): Promise<void> {
     const generation = this.generation;
@@ -13,6 +14,7 @@ export class AudioEngine implements ChordAudio {
     await this.context.resume();
     if (generation !== this.generation) return;
     const context = this.context;
+    const output = this.getOutput(context);
     (voicing ?? new GuitarVoicing(chord)).midiNotes.forEach((midi, index) => {
       const start = context.currentTime + index * 0.035;
       const oscillator = context.createOscillator();
@@ -20,9 +22,9 @@ export class AudioEngine implements ChordAudio {
       oscillator.type = 'triangle';
       oscillator.frequency.value = 440 * 2 ** ((midi - 69) / 12);
       gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(0.055, start + 0.012);
+      gain.gain.linearRampToValueAtTime(0.2, start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.3);
-      oscillator.connect(gain).connect(context.destination);
+      oscillator.connect(gain).connect(output);
       this.voices.add(oscillator);
       oscillator.onended = () => {
         this.voices.delete(oscillator);
@@ -32,6 +34,17 @@ export class AudioEngine implements ChordAudio {
       oscillator.start(start);
       oscillator.stop(start + 1.35);
     });
+  }
+  /** Shared master chain: a compressor keeps stacked voices from clipping at the higher per-voice level. */
+  private getOutput(context: AudioContext): AudioNode {
+    if (!this.output) {
+      const compressor = context.createDynamicsCompressor();
+      const master = context.createGain();
+      master.gain.value = 0.9;
+      compressor.connect(master).connect(context.destination);
+      this.output = compressor;
+    }
+    return this.output;
   }
   stop(): void {
     this.generation++;
