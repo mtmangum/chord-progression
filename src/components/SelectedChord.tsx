@@ -38,7 +38,7 @@ export function SelectedChord({
   onHear,
 }: SelectedChordProps) {
   const inversion = voicing.inversionOf(chord);
-  const bass = chord.notes[inversion].name;
+  const title = inversion ? `${chord.name}/${chord.notes[inversion].name}` : chord.name;
 
   return (
     <aside className="panel detail" aria-labelledby="detail-heading">
@@ -47,13 +47,21 @@ export function SelectedChord({
       </div>
       <div className="selected-heading">
         <strong id="detail-title" className={inversion ? 'chord-title is-slash' : 'chord-title'}>
-          {inversion ? `${chord.name}/${bass}` : chord.name}
+          {title}
         </strong>
         <span className={`quality-tag ${chord.quality}`}>{qualityLabels[chord.quality]}</span>
       </div>
       <p className="chord-notes">{chord.notes.map((note) => note.name).join(' · ')}</p>
-      <ChordDiagram chord={chord} voicing={voicing} />
+      <button
+        type="button"
+        className="diagram-button"
+        aria-label={`Hear ${title}, frets ${voicing.frets.map((fret) => (fret < 0 ? 'muted' : fret)).join(', ')}`}
+        onClick={onHear}
+      >
+        <ChordDiagram chord={chord} voicing={voicing} />
+      </button>
       <ChordLegend chord={chord} voicing={voicing} />
+      <p className="hint diagram-hint">Tap the diagram to hear it</p>
       <div className="voicing-controls">
         {base.variations.length > 0 && (
           <div>
@@ -96,9 +104,6 @@ export function SelectedChord({
           />
         </div>
       </div>
-      <button className="hear-button" onClick={onHear}>
-        ▶ Hear chord
-      </button>
     </aside>
   );
 }

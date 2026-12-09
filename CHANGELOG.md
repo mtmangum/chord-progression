@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.27] - 2026-12-09
+
+### Changed
+
+- Removed the Hear chord button. Tapping the chord diagram now plays the chord, and changing Position plays the new shape like the other selected-chord controls already did.
+
 ## [1.0.26] - 2026-12-09
 
 ### Added

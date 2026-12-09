@@ -1,6 +1,6 @@
 {
   "name": "chord-atlas",
-  "version": "1.0.26",
+  "version": "1.0.27",
   "description": "An interactive guitar chord and progression reference built with React and TypeScript.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",

@@ -87,9 +87,12 @@ export function useChordExplorer() {
   };
 
   const changePosition = (next: FretboardPosition) => {
-    stop();
     setPosition(next);
-    setSelection(selectChord(selection.chord, next, inversion, selection.base));
+    inspect(
+      selection.chord,
+      GuitarVoicing.forChord(selection.chord, next, inversion),
+      selection.base,
+    );
   };
 
   const changeExtension = (next: Extension) => {

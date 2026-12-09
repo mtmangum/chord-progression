@@ -140,6 +140,11 @@ describe('application component contracts', () => {
       `Frets from low E to high E: ${voicing.frets.map((fret) => (fret < 0 ? 'muted' : fret)).join(', ')}`,
     );
     expect(markup).toMatch(/aria-pressed="true"[^>]*>High</);
+    expect(markup).not.toContain('Hear chord');
+    expect(markup).toMatch(
+      /<button[^>]*class="diagram-button"[^>]*aria-label="Hear C[^"]*, frets /,
+    );
+    expect(markup).toContain('Tap the diagram to hear it');
     const inversionLabel = ['Root', '1st', '2nd'][voicing.inversionOf(chord)];
     expect(markup).toMatch(new RegExp(`aria-pressed="true"[^>]*>${inversionLabel}<`));
   });
