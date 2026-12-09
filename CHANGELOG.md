@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.22] - 2026-12-08
+
+### Added
+
+- Added a footer with a link to the source repository.
+
+### Changed
+
+- Removed the visible Theme label next to the theme swatches; the group keeps its accessible name.
+- Showed the Major / Natural minor toggle inline with the key buttons from 1001px wide, so tablets in landscape get a shorter layout.
+
 ## [1.0.21] - 2026-12-08
 
 ### Added
