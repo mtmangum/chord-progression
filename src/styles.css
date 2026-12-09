@@ -290,12 +290,21 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 250px;
   grid-template-areas: 'chords detail' 'progressions detail';
+  /* The tall detail panel spans both rows; let the progressions row absorb its
+     extra height so the chord panel keeps its own height. */
+  grid-template-rows: auto 1fr;
   gap: 12px;
   align-items: start;
 }
 .chord-panel {
   grid-area: chords;
   min-width: 0;
+}
+/* Match the chord panel height used on the Arpeggio Atlas site. */
+@media (min-width: 761px) {
+  .chord-panel {
+    min-height: 192px;
+  }
 }
 .progressions-panel {
   grid-area: progressions;
