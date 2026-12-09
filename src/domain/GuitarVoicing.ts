@@ -185,34 +185,6 @@ export class GuitarVoicing {
     return unique.filter((choice) => distance(choice) === nearest);
   }
 
-  static alternatives(
-    chord: Chord,
-    current: GuitarVoicing,
-    position: FretboardPosition = 'auto',
-  ): readonly GuitarVoicing[] {
-    const identity = current.frets.join(',');
-    const inversion = current.inversionOf(chord);
-    const preferred = this.candidates(chord, position, inversion);
-    const preferredIds = new Set(preferred.map((candidate) => candidate.frets.join(',')));
-    const candidates = new Map(
-      [
-        ...preferred,
-        ...this.candidates(chord, 'auto', inversion),
-        ...this.triadCandidates(chord).filter((triad) => triad.inversionOf(chord) === inversion),
-      ].map((candidate) => [candidate.frets.join(','), candidate]),
-    );
-    return [...candidates.values()]
-      .filter((candidate) => candidate.frets.join(',') !== identity)
-      .sort(
-        (left, right) =>
-          Number(preferredIds.has(right.frets.join(','))) -
-            Number(preferredIds.has(left.frets.join(','))) ||
-          current.movementTo(left) - current.movementTo(right) ||
-          left.effort - right.effort,
-      )
-      .slice(0, 2);
-  }
-
   static forChord(
     chord: Chord,
     position: FretboardPosition = 'auto',

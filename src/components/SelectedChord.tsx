@@ -16,7 +16,6 @@ interface SelectedChordProps {
   onPositionChange: (position: FretboardPosition) => void;
   onInversionChange: (inversion: Inversion) => void;
   onHear: () => void;
-  onVoicingChange: (voicing: GuitarVoicing) => void;
 }
 
 export function SelectedChord({
@@ -26,9 +25,7 @@ export function SelectedChord({
   onPositionChange,
   onInversionChange,
   onHear,
-  onVoicingChange,
 }: SelectedChordProps) {
-  const alternatives = GuitarVoicing.alternatives(chord, voicing, position);
   const inversion = voicing.inversionOf(chord);
   const bass = chord.notes[inversion].name;
 
@@ -73,25 +70,6 @@ export function SelectedChord({
       <button className="hear-button" onClick={onHear}>
         ▶ Hear chord
       </button>
-      {alternatives.length > 0 && (
-        <div className="alternate-voicings">
-          <h3>Other voicings</h3>
-          <div className="alternate-list" role="group" aria-label="Other guitar voicings">
-            {alternatives.map((alternative) => (
-              <button
-                key={alternative.frets.join(',')}
-                type="button"
-                className="voicing-option"
-                aria-label={`Hear ${chord.name} voicing, frets ${alternative.frets.map((fret) => (fret < 0 ? 'muted' : fret)).join(', ')}`}
-                onClick={() => onVoicingChange(alternative)}
-              >
-                <span>{alternative.baseFret}fr</span>
-                <code>{alternative.frets.map((fret) => (fret < 0 ? '×' : fret)).join(' ')}</code>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </aside>
   );
 }

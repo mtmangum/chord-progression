@@ -91,27 +91,6 @@ describe('progression guitar voicings', () => {
       }
     }
   });
-  it('offers distinct alternate voicings without repeating the active shape', () => {
-    for (const region of ['auto', 'low', 'middle', 'high'] as const) {
-      for (const mode of ['major', 'minor'] as const) {
-        for (let index = 0; index < MusicalKey.count; index++) {
-          for (const chord of new MusicalKey(index, mode).chords) {
-            const current = GuitarVoicing.forChord(chord, region);
-            const alternatives = GuitarVoicing.alternatives(chord, current, region);
-            expect(alternatives).toHaveLength(2);
-            const identities = alternatives.map((alternative) => alternative.frets.join(','));
-            expect(identities).not.toContain(current.frets.join(','));
-            expect(new Set(identities).size).toBe(identities.length);
-            for (const alternative of alternatives) {
-              expect([...new Set(alternative.midiNotes.map((note) => note % 12))].sort()).toEqual(
-                chord.notes.map((note) => note.pitchClass).sort(),
-              );
-            }
-          }
-        }
-      }
-    }
-  });
   it('voices every chord in every inversion with the requested tone in the bass', () => {
     for (const mode of ['major', 'minor'] as const) {
       for (let index = 0; index < MusicalKey.count; index++) {
@@ -129,11 +108,6 @@ describe('progression guitar voicings', () => {
               for (const fret of voicing.frets.filter((fret) => fret > 0)) {
                 expect(fret, label).toBeGreaterThanOrEqual(voicing.baseFret);
                 expect(fret, label).toBeLessThan(voicing.baseFret + 4);
-              }
-              const alternatives = GuitarVoicing.alternatives(chord, voicing, region);
-              expect(alternatives.length, label).toBeGreaterThan(0);
-              for (const alternative of alternatives) {
-                expect(alternative.inversionOf(chord), label).toBe(inversion);
               }
             }
           }

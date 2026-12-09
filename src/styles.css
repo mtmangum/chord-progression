@@ -915,47 +915,6 @@ h2 {
   text-decoration-style: dotted;
 }
 
-.alternate-voicings {
-  margin-top: auto;
-  padding-top: 12px;
-}
-.alternate-voicings h3 {
-  margin: 0 0 8px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  text-align: left;
-}
-.alternate-list {
-  display: grid;
-  gap: 6px;
-}
-.voicing-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 36px;
-  padding: 6px 9px;
-  background: var(--chord);
-}
-.voicing-option span {
-  color: var(--muted);
-  font-size: 12px;
-}
-.voicing-option code {
-  color: var(--accent);
-  font-size: 12px;
-  white-space: nowrap;
-}
-@media (max-width: 760px) {
-  .detail .alternate-voicings {
-    grid-column: 1 / -1;
-    margin-top: 0;
-    padding-top: 12px;
-  }
-}
-
 .progressions-panel .tempo {
   margin-left: auto;
 }

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.24] - 2026-12-09
+
+### Removed
+
+- Removed the Other voicings list from the selected chord. Position and Inversion now choose the shape, so the diagram always matches the controls.
+
 ## [1.0.23] - 2026-12-09
 
 ### Added
