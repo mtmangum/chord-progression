@@ -112,6 +112,40 @@ describe('progression guitar voicings', () => {
       }
     }
   });
+  it('voices every chord in every inversion with the requested tone in the bass', () => {
+    for (const mode of ['major', 'minor'] as const) {
+      for (let index = 0; index < MusicalKey.count; index++) {
+        for (const chord of new MusicalKey(index, mode).chords) {
+          for (const region of ['auto', 'low', 'middle', 'high'] as const) {
+            for (const inversion of [0, 1, 2] as const) {
+              const voicing = GuitarVoicing.forChord(chord, region, inversion);
+              const label = `${chord.name} ${region} inversion ${inversion}`;
+              expect(voicing.inversionOf(chord), label).toBe(inversion);
+              expect(voicing.midiNotes[0] % 12, label).toBe(chord.notes[inversion].pitchClass);
+              expect(
+                [...new Set(voicing.midiNotes.map((note) => note % 12))].sort(),
+                label,
+              ).toEqual(chord.notes.map((note) => note.pitchClass).sort());
+              for (const fret of voicing.frets.filter((fret) => fret > 0)) {
+                expect(fret, label).toBeGreaterThanOrEqual(voicing.baseFret);
+                expect(fret, label).toBeLessThan(voicing.baseFret + 4);
+              }
+              const alternatives = GuitarVoicing.alternatives(chord, voicing, region);
+              expect(alternatives.length, label).toBeGreaterThan(0);
+              for (const alternative of alternatives) {
+                expect(alternative.inversionOf(chord), label).toBe(inversion);
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+  it('keeps the default open C shape for root position and moves the bass for inversions', () => {
+    const chord = new MusicalKey(0, 'major').chords[0];
+    expect(GuitarVoicing.forChord(chord, 'auto', 0).frets).toEqual([-1, 3, 2, 0, 1, 0]);
+    expect(GuitarVoicing.forChord(chord, 'auto', 1).frets).toEqual([-1, -1, 2, 0, 1, 0]);
+  });
   it('handles empty and single-chord progressions', () => {
     expect(GuitarVoicing.forProgression([])).toEqual([]);
     const chord = new MusicalKey(0, 'major').chords[0];

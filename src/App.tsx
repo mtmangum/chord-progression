@@ -18,6 +18,7 @@ export default function App() {
           {...app.selection}
           position={app.position}
           onPositionChange={app.changePosition}
+          onInversionChange={app.changeInversion}
           onHear={app.hearSelected}
           onVoicingChange={(voicing) => app.inspect(app.selection.chord, voicing)}
         />

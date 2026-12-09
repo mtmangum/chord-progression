@@ -25,14 +25,21 @@ function ChordDot({ cx, cy, tone }: { cx: number; cy: number; tone?: ChordTone }
 
 export function ChordLegend() {
   return (
-    <p className="hint tone-legend">
-      {(['root', 'third', 'fifth'] as const).map((tone) => (
-        <span key={tone}>
-          <i className={`tone-dot tone-${tone}`} aria-hidden="true" />
-          {toneLabels[tone]} {tone}
-        </span>
-      ))}
-    </p>
+    <div className="chord-legend">
+      <p className="hint tone-legend">
+        {(['root', 'third', 'fifth'] as const).map((tone) => (
+          <span key={tone}>
+            <i className={`tone-dot tone-${tone}`} aria-hidden="true" />
+            {toneLabels[tone]} {tone}
+          </span>
+        ))}
+      </p>
+      <p className="hint symbol-legend">
+        <span>○ open</span>
+        <span>× muted</span>
+        <span>◎ bass</span>
+      </p>
+    </div>
   );
 }
 
@@ -44,6 +51,8 @@ export function ChordDiagram({
   voicing?: GuitarVoicing;
 }) {
   const base = voicing.baseFret;
+  const bassString = voicing.frets.findIndex((fret) => fret >= 0);
+  const bassFret = voicing.frets[bassString];
   return (
     <svg
       className="diagram"
@@ -82,6 +91,12 @@ export function ChordDiagram({
           </text>
         </g>
       ))}
+      <circle
+        className="bass-ring"
+        cx={40 + bassString * 24}
+        cy={bassFret > 0 ? 35 + (bassFret - base + 0.5) * 27 : 17}
+        r="13"
+      />
       <text x="4" y="53">
         {base}fr
       </text>

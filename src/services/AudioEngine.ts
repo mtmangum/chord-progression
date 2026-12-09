@@ -22,7 +22,7 @@ export class AudioEngine implements ChordAudio {
       oscillator.type = 'triangle';
       oscillator.frequency.value = 440 * 2 ** ((midi - 69) / 12);
       gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(0.3,start + 0.012);
+      gain.gain.linearRampToValueAtTime(0.3, start + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.3);
       oscillator.connect(gain).connect(output);
       this.voices.add(oscillator);

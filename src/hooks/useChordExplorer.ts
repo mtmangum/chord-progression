@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { GuitarVoicing, type FretboardPosition } from '../domain/GuitarVoicing';
+import { GuitarVoicing, type FretboardPosition, type Inversion } from '../domain/GuitarVoicing';
 import { VoicedProgression } from '../domain/VoicedProgression';
 import { MusicalKey, type Chord, type Mode } from '../theory';
 import { AudioEngine } from '../services/AudioEngine';
@@ -10,8 +10,12 @@ interface ChordSelection {
   voicing: GuitarVoicing;
 }
 
-function selectChord(chord: Chord, position: FretboardPosition): ChordSelection {
-  return { chord, voicing: GuitarVoicing.forChord(chord, position) };
+function selectChord(
+  chord: Chord,
+  position: FretboardPosition,
+  inversion?: Inversion,
+): ChordSelection {
+  return { chord, voicing: GuitarVoicing.forChord(chord, position, inversion) };
 }
 
 const audioError =
@@ -38,7 +42,10 @@ export function useChordExplorer() {
   };
   const fail = () => setError(audioError);
 
-  const inspect = (chord: Chord, voicing = GuitarVoicing.forChord(chord, position)) => {
+  // The shown voicing is the source of truth, so new selections keep its inversion.
+  const inversion = selection.voicing.inversionOf(selection.chord);
+
+  const inspect = (chord: Chord, voicing = GuitarVoicing.forChord(chord, position, inversion)) => {
     stop();
     setSelection({ chord, voicing });
     setError('');
@@ -49,7 +56,7 @@ export function useChordExplorer() {
     stop();
     setKeyIndex(index);
     setMode(nextMode);
-    setSelection(selectChord(new MusicalKey(index, nextMode).chords[0], position));
+    setSelection(selectChord(new MusicalKey(index, nextMode).chords[0], position, inversion));
   };
 
   const onPlaybackStep = (next: PlaybackStep | null) => {
@@ -69,8 +76,11 @@ export function useChordExplorer() {
   const changePosition = (next: FretboardPosition) => {
     stop();
     setPosition(next);
-    setSelection(selectChord(selection.chord, next));
+    setSelection(selectChord(selection.chord, next, inversion));
   };
+
+  const changeInversion = (next: Inversion) =>
+    inspect(selection.chord, GuitarVoicing.forChord(selection.chord, position, next));
 
   const changeTempo = (value: number) => {
     stop();
@@ -88,6 +98,7 @@ export function useChordExplorer() {
     inspect,
     changeKey,
     changePosition,
+    changeInversion,
     changeTempo,
     toggleProgression,
     hearSelected: () => inspect(selection.chord, selection.voicing),

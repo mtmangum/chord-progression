@@ -1,12 +1,20 @@
-import { fretboardPositions, type FretboardPosition, GuitarVoicing } from '../domain/GuitarVoicing';
+import {
+  fretboardPositions,
+  type FretboardPosition,
+  GuitarVoicing,
+  type Inversion,
+  inversions,
+} from '../domain/GuitarVoicing';
 import type { Chord } from '../theory';
 import { ChordDiagram, ChordLegend } from './ChordDiagram';
+import { Segmented } from './Segmented';
 
 interface SelectedChordProps {
   chord: Chord;
   voicing: GuitarVoicing;
   position: FretboardPosition;
   onPositionChange: (position: FretboardPosition) => void;
+  onInversionChange: (inversion: Inversion) => void;
   onHear: () => void;
   onVoicingChange: (voicing: GuitarVoicing) => void;
 }
@@ -16,43 +24,55 @@ export function SelectedChord({
   voicing,
   position,
   onPositionChange,
+  onInversionChange,
   onHear,
   onVoicingChange,
 }: SelectedChordProps) {
   const alternatives = GuitarVoicing.alternatives(chord, voicing, position);
+  const inversion = voicing.inversionOf(chord);
+  const bass = chord.notes[inversion].name;
 
   return (
-    <aside className="panel detail" aria-labelledby="detail-title">
-      <div className="eyebrow">SELECTED CHORD</div>
-      <label className="position-setting">
-        Position
-        <select
-          value={position}
-          onChange={(event) => onPositionChange(event.target.value as FretboardPosition)}
-        >
-          {fretboardPositions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+    <aside className="panel detail" aria-labelledby="detail-heading">
+      <div className="section-heading">
+        <h2 id="detail-heading">Selected chord</h2>
+      </div>
       <div className="selected-heading">
-        <h2 id="detail-title">{chord.name}</h2>
+        <strong id="detail-title" className={inversion ? 'chord-title is-slash' : 'chord-title'}>
+          {inversion ? `${chord.name}/${bass}` : chord.name}
+        </strong>
         <span className={`quality-tag ${chord.quality}`}>{chord.quality}</span>
       </div>
       <p className="chord-notes">{chord.notes.map((note) => note.name).join(' · ')}</p>
       <ChordDiagram chord={chord} voicing={voicing} />
-      <p className="fret-values">
-        <span>Frets</span> {voicing.frets.map((fret) => (fret < 0 ? '×' : fret)).join('  ')}
-      </p>
+      <ChordLegend />
+      <div className="voicing-controls">
+        <div>
+          <span className="control-label" aria-hidden="true">
+            Position
+          </span>
+          <Segmented
+            label="Position"
+            options={fretboardPositions}
+            value={position}
+            onChange={onPositionChange}
+          />
+        </div>
+        <div>
+          <span className="control-label" aria-hidden="true">
+            Inversion
+          </span>
+          <Segmented
+            label="Inversion"
+            options={inversions}
+            value={inversion}
+            onChange={onInversionChange}
+          />
+        </div>
+      </div>
       <button className="hear-button" onClick={onHear}>
         ▶ Hear chord
       </button>
-      <p className="hint">
-        ○ Open string <span>× Muted string</span>
-      </p>
-      <ChordLegend />
       {alternatives.length > 0 && (
         <div className="alternate-voicings">
           <h3>Other voicings</h3>
@@ -72,7 +92,6 @@ export function SelectedChord({
           </div>
         </div>
       )}
-      <p className="tuning">Standard tuning · E A D G B E</p>
     </aside>
   );
 }

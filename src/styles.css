@@ -455,18 +455,12 @@ h2 {
 .detail {
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: 14px 16px 12px;
   text-align: center;
 }
 .detail > .diagram {
   width: 175px;
   flex-shrink: 0;
-}
-.eyebrow {
-  font-size: 12px;
-  letter-spacing: 1px;
-  font-weight: 650;
-  color: var(--muted);
 }
 .selected-heading {
   display: flex;
@@ -474,11 +468,15 @@ h2 {
   align-items: center;
   gap: 10px;
   margin-top: 10px;
+  min-height: 44px;
 }
-.selected-heading h2 {
+.selected-heading .chord-title {
   font-size: 36px;
-  margin: 0;
   font-weight: 600;
+  white-space: nowrap;
+}
+.selected-heading .chord-title.is-slash {
+  font-size: 28px;
 }
 .quality-tag {
   font-size: 12px;
@@ -545,6 +543,7 @@ h2 {
   gap: 4px 12px;
 }
 .detail .tone-legend span {
+  white-space: nowrap;
   margin-left: 0;
   display: inline-flex;
   align-items: center;
@@ -556,17 +555,6 @@ h2 {
   height: 10px;
   border: 1px solid rgb(0 0 0 / 0.35);
   border-radius: 50%;
-}
-.fret-values {
-  font-family: monospace;
-  white-space: pre;
-  font-size: 14px;
-  margin: 8px 0 12px;
-}
-.fret-values span {
-  font-family: system-ui;
-  color: var(--muted);
-  font-size: 12px;
 }
 .hear-button {
   width: 100%;
@@ -580,15 +568,39 @@ h2 {
   background: var(--solid-hover);
   color: var(--on-accent);
 }
-.detail .hint span {
-  margin-left: 8px;
+.symbol-legend {
+  display: flex;
+  justify-content: center;
+  gap: 4px 12px;
+  margin-top: 2px;
 }
-.tuning {
-  border-top: 1px solid var(--line);
-  margin: 12px 0 0;
-  padding-top: 10px;
+.diagram circle.bass-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+.voicing-controls {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  text-align: left;
+}
+.control-label {
+  display: block;
+  margin-bottom: 4px;
   font-size: 12px;
   color: var(--muted);
+}
+.segmented {
+  width: 100%;
+}
+.segmented button {
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 0;
+  font-size: 13px;
 }
 .error {
   padding: 10px;
@@ -668,23 +680,19 @@ h2 {
   }
   .detail .diagram {
     grid-column: 2;
-    grid-row: 1 / 7;
+    grid-row: 1 / 5;
     width: 150px;
   }
   .selected-heading {
     margin-top: 4px;
     flex-wrap: wrap;
   }
-  .selected-heading h2 {
+  .selected-heading .chord-title {
     font-size: 30px;
   }
-  .detail .hint,
-  .tuning {
+  .detail > .voicing-controls,
+  .detail > .hear-button {
     grid-column: 1 / -1;
-  }
-  .tuning {
-    margin-top: 8px;
-    padding-top: 8px;
   }
   .keys {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -886,26 +894,6 @@ h2 {
   .song-example-note {
     display: inline;
   }
-}
-
-.position-setting {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.position-setting select {
-  min-height: 32px;
-  padding: 4px 8px;
-  color: var(--ink);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  font: inherit;
 }
 
 @media (pointer: coarse) {

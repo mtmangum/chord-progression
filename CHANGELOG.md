@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.23] - 2026-12-09
+
+### Added
+
+- Added an Inversion choice (root position, 1st, 2nd) to the selected chord. Inverted voicings put the third or fifth in the bass, show a slash chord name such as C/E, follow the Position choice, and keep their inversion when you pick another chord or key.
+
+### Changed
+
+- Matched the chord panel height to the Arpeggio Atlas site.
+- Reworked the selected chord panel: a "Selected chord" heading that matches the other panels, segmented Position and Inversion controls under the diagram, a dashed ring marking the bass note, a combined legend, and no separate Frets or Standard tuning rows.
+
 ## [1.0.22] - 2026-12-08
 
 ### Added

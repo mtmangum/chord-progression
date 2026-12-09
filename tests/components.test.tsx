@@ -11,7 +11,7 @@ describe('application component contracts', () => {
   it('keeps the chord palette, selected chord, and progressions in reading order', () => {
     const markup = renderToStaticMarkup(<App />);
     const palette = markup.indexOf('aria-labelledby="key-title"');
-    const selected = markup.indexOf('aria-labelledby="detail-title"');
+    const selected = markup.indexOf('aria-labelledby="detail-heading"');
     const progressions = markup.indexOf('aria-labelledby="progression-title"');
     expect(palette).toBeGreaterThan(-1);
     expect(selected).toBeGreaterThan(palette);
@@ -58,6 +58,7 @@ describe('application component contracts', () => {
         voicing={voicing}
         position="high"
         onPositionChange={vi.fn()}
+        onInversionChange={vi.fn()}
         onHear={vi.fn()}
         onVoicingChange={vi.fn()}
       />,
@@ -68,6 +69,8 @@ describe('application component contracts', () => {
     expect(markup).toContain(
       `Frets from low E to high E: ${voicing.frets.map((fret) => (fret < 0 ? 'muted' : fret)).join(', ')}`,
     );
-    expect(markup).toContain('<option value="high" selected="">High</option>');
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>High</);
+    const inversionLabel = ['Root', '1st', '2nd'][voicing.inversionOf(chord)];
+    expect(markup).toMatch(new RegExp(`aria-pressed="true"[^>]*>${inversionLabel}<`));
   });
 });

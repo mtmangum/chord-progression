@@ -9,6 +9,22 @@ export const fretboardPositions = [
 export type FretboardPosition = (typeof fretboardPositions)[number]['value'];
 const regions = { low: [1, 4], middle: [5, 8], high: [9, 15] } as const;
 
+/** Which chord tone sits in the bass: 0 = root, 1 = third, 2 = fifth. */
+export const inversions = [
+  { value: 0, label: 'Root position', short: 'Root' },
+  { value: 1, label: '1st inversion', short: '1st' },
+  { value: 2, label: '2nd inversion', short: '2nd' },
+] as const;
+export type Inversion = (typeof inversions)[number]['value'];
+/** Adjacent string groups (indices into the tuning, low to high) used for inverted voicings. */
+const inversionStringSets = [
+  [3, 4, 5],
+  [2, 3, 4],
+  [1, 2, 3],
+  [2, 3, 4, 5],
+  [1, 2, 3, 4],
+] as const;
+
 interface VoicingPath {
   cost: number;
   last: GuitarVoicing;
@@ -112,10 +128,46 @@ export class GuitarVoicing {
     return choices;
   }
 
+  /** Fully sounded voicings on adjacent strings whose lowest note is the requested chord tone. */
+  private static inversionCandidates(chord: Chord, inversion: Inversion): GuitarVoicing[] {
+    const tones = chord.notes.map((note) => note.pitchClass);
+    const choices: GuitarVoicing[] = [];
+    for (const set of inversionStringSets as readonly (readonly number[])[]) {
+      const options = set.map((string) =>
+        Array.from({ length: 18 }, (_, fret) => fret).filter((fret) =>
+          tones.includes((this.tuning[string] + fret) % 12),
+        ),
+      );
+      const walk = (index: number, picked: readonly number[]) => {
+        if (index < set.length) {
+          for (const fret of options[index]) walk(index + 1, [...picked, fret]);
+          return;
+        }
+        const pressed = picked.filter((fret) => fret > 0);
+        if (!pressed.length || Math.max(...pressed) - Math.min(...pressed) > 3) return;
+        if (picked.includes(0) && Math.max(...pressed) > 4) return;
+        const pitches = picked.map((fret, i) => (this.tuning[set[i]] + fret) % 12);
+        if (pitches[0] !== tones[inversion] || new Set(pitches).size !== tones.length) return;
+        const frets = this.tuning.map((_, string) => picked[set.indexOf(string)] ?? -1);
+        choices.push(new GuitarVoicing(chord, frets));
+      };
+      walk(0, []);
+    }
+    return choices;
+  }
+
   /** Preserve shape order so equal-cost choices remain deterministic. */
-  static candidates(chord: Chord, position: FretboardPosition = 'auto'): readonly GuitarVoicing[] {
-    const choices = [new GuitarVoicing(chord), ...this.movableCandidates(chord)];
+  static candidates(
+    chord: Chord,
+    position: FretboardPosition = 'auto',
+    inversion?: Inversion,
+  ): readonly GuitarVoicing[] {
+    let choices = [new GuitarVoicing(chord), ...this.movableCandidates(chord)];
     if (position !== 'auto') choices.push(...this.triadCandidates(chord));
+    if (inversion !== undefined) {
+      choices.push(...this.inversionCandidates(chord, inversion));
+      choices = choices.filter((choice) => choice.inversionOf(chord) === inversion);
+    }
 
     const seen = new Set<string>();
     const unique = choices.filter((choice) => {
@@ -139,13 +191,15 @@ export class GuitarVoicing {
     position: FretboardPosition = 'auto',
   ): readonly GuitarVoicing[] {
     const identity = current.frets.join(',');
-    const preferred = this.candidates(chord, position);
+    const inversion = current.inversionOf(chord);
+    const preferred = this.candidates(chord, position, inversion);
     const preferredIds = new Set(preferred.map((candidate) => candidate.frets.join(',')));
     const candidates = new Map(
-      [...preferred, ...this.candidates(chord), ...this.triadCandidates(chord)].map((candidate) => [
-        candidate.frets.join(','),
-        candidate,
-      ]),
+      [
+        ...preferred,
+        ...this.candidates(chord, 'auto', inversion),
+        ...this.triadCandidates(chord).filter((triad) => triad.inversionOf(chord) === inversion),
+      ].map((candidate) => [candidate.frets.join(','), candidate]),
     );
     return [...candidates.values()]
       .filter((candidate) => candidate.frets.join(',') !== identity)
@@ -159,11 +213,23 @@ export class GuitarVoicing {
       .slice(0, 2);
   }
 
-  static forChord(chord: Chord, position: FretboardPosition = 'auto'): GuitarVoicing {
-    if (position === 'auto') return new GuitarVoicing(chord);
+  static forChord(
+    chord: Chord,
+    position: FretboardPosition = 'auto',
+    inversion?: Inversion,
+  ): GuitarVoicing {
+    if (position === 'auto') {
+      if (!inversion) return new GuitarVoicing(chord);
+      // Prefer low hand positions, then fuller voicings.
+      const cost = (choice: GuitarVoicing) =>
+        choice.effort - 0.05 * choice.frets.filter((fret) => fret >= 0).length;
+      return this.candidates(chord, 'auto', inversion).reduce((best, choice) =>
+        cost(choice) < cost(best) ? choice : best,
+      );
+    }
     const [low, high] = regions[position];
     const target = (low + high) / 2;
-    return this.candidates(chord, position).reduce((best, choice) =>
+    return this.candidates(chord, position, inversion).reduce((best, choice) =>
       Math.abs(choice.handPosition - target) + choice.effort * 0.1 <
       Math.abs(best.handPosition - target) + best.effort * 0.1
         ? choice
@@ -231,6 +297,12 @@ export class GuitarVoicing {
     return bestVoicings;
   }
 
+  /** Which chord tone is the lowest sounding note of this voicing. */
+  inversionOf(chord: Chord): Inversion {
+    const bass = this.midiNotes[0] % 12;
+    const index = chord.notes.findIndex((note) => note.pitchClass === bass);
+    return (index < 0 ? 0 : index) as Inversion;
+  }
   get baseFret(): number {
     const pressed = this.frets.filter((f) => f > 0);
     return Math.max(...pressed) <= 4 ? 1 : Math.min(...pressed);
