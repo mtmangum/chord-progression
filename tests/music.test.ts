@@ -32,6 +32,11 @@ describe('music theory and guitar voicings', () => {
     expect(progression.chords.map((c) => c.name)).toEqual(['Am', 'Dm', 'E']);
     expect(progression.chords[2].notes.map((n) => n.name)).toEqual(['E', 'G♯', 'B']);
   });
+  it('spells the Andalusian cadence with a major V in A minor', () => {
+    const progression = Progression.forKey(new MusicalKey(0, 'minor'))[4];
+    expect(progression.label).toBe('i – VII – VI – V');
+    expect(progression.chords.map((c) => c.name)).toEqual(['Am', 'G', 'F', 'E']);
+  });
   it('supports double accidentals and rejects invalid notes and keys', () => {
     expect(new Note('F𝄪').pitchClass).toBe(7);
     expect(new Note('B𝄫').pitchClass).toBe(9);

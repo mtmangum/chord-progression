@@ -12,6 +12,7 @@ const minorGuide =
   'https://www.jeffreypepperrodgers.com/blog/songwriting-lesson-chord-progressions-in-minor-keys';
 const naturalMinor = 'https://www.fachords.com/chord-progression/i-iv-v-minor/';
 const harmonicMinor = 'https://www.fachords.com/chord-progression/minor-i-iv-v/';
+const andalusian = 'https://en.wikipedia.org/wiki/Andalusian_cadence';
 const axis = 'https://en.wikipedia.org/wiki/I%E2%80%93V%E2%80%93vi%E2%80%93IV_progression';
 const alternativeSongs: readonly SongExample[] = [
   {
@@ -137,6 +138,21 @@ export class SongExamples {
         artist: 'Cake',
         note: 'Chorus · bass inversion on V',
         source: harmonicMinor,
+      },
+    ],
+    'i – VII – VI – V': [
+      {
+        title: 'Hit the Road Jack',
+        artist: 'Ray Charles',
+        note: 'Main loop',
+        source: andalusian,
+      },
+      { title: 'Runaway', artist: 'Del Shannon', note: 'Main pattern', source: andalusian },
+      {
+        title: 'Sultans of Swing',
+        artist: 'Dire Straits',
+        note: 'Verse · Andalusian descent',
+        source: andalusian,
       },
     ],
   };

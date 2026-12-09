@@ -105,6 +105,12 @@ const progressionDefinitions: Record<Mode, readonly ProgressionDefinition[]> = {
       degrees: [0, 3, 4],
       harmonicDominant: true,
     },
+    {
+      label: 'i – VII – VI – V',
+      style: 'Andalusian cadence',
+      degrees: [0, 6, 5, 4],
+      harmonicDominant: true,
+    },
   ],
 };
 

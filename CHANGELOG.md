@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.21] - 2026-12-08
+
+### Added
+
+- Added the i – VII – VI – V Andalusian cadence to the natural minor progressions, with a major V and three sourced song examples.
+
 ## [1.0.20] - 2026-12-08
 
 ### Changed
