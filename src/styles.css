@@ -700,8 +700,18 @@ h2 {
   letter-spacing: 0;
 }
 .header-settings {
+  position: relative;
   display: flex;
   align-items: center;
+}
+.theme-trigger {
+  display: none;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 8px;
+  flex-shrink: 0;
 }
 .theme-setting {
   display: flex;
@@ -764,8 +774,28 @@ h2 {
   .header-settings {
     margin-left: auto;
   }
+  /* Collapse the tiles behind one trigger so the header stays a single row. */
+  .theme-trigger {
+    display: block;
+  }
   .theme-setting {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 10;
     gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  }
+  .theme-setting.is-open {
+    display: flex;
+  }
+  .theme-label {
+    display: none;
   }
 }
 
