@@ -366,6 +366,27 @@ h2 {
   font-size: 19px;
   line-height: 26px;
 }
+/* Seventh-chord qualities share the triad colors of their family. */
+.chord.minor7 strong,
+.chord.halfDiminished strong {
+  color: var(--minor);
+}
+.chord.diminished7 strong {
+  color: var(--diminished);
+}
+.chords.is-seventh .chord strong {
+  font-size: 18px;
+  line-height: 26px;
+}
+.section-heading .segmented {
+  width: auto;
+  margin-block: -8px;
+}
+.section-heading .segmented button {
+  flex: none;
+  padding: 4px 16px;
+  font-size: 14px;
+}
 .quality {
   font-size: 12px;
   color: var(--muted);
@@ -537,8 +558,15 @@ h2 {
 .tone-dot.tone-fifth {
   background: #62b6f2;
 }
+.tone-dot.tone-seventh {
+  background: #7fd08c;
+}
+.diagram circle.tone-seventh {
+  fill: #7fd08c;
+}
 .tone-legend {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 4px 12px;
 }
@@ -727,6 +755,18 @@ h2 {
   .chord.diminished strong {
     font-size: 15px;
     line-height: 23px;
+  }
+  .chords.is-seventh .chord strong {
+    font-size: 12px;
+    line-height: 23px;
+    letter-spacing: -0.4px;
+  }
+  .chords.is-seventh .degree {
+    font-size: 11px;
+  }
+  .chords.is-seventh .chord {
+    min-width: 0;
+    overflow: hidden;
   }
   .quality {
     font-size: 10px;

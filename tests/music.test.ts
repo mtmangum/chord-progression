@@ -48,4 +48,21 @@ describe('music theory and guitar voicings', () => {
       'F',
     ]);
   });
+  it('builds the diatonic seventh chords with correct spelling', () => {
+    const names = (index: number, mode: 'major' | 'minor') =>
+      new MusicalKey(index, mode).seventhChords.map((chord) => chord.name);
+    expect(names(0, 'major')).toEqual(['Cmaj7', 'Dm7', 'Em7', 'Fmaj7', 'G7', 'Am7', 'Bm7♭5']);
+    expect(names(0, 'minor')).toEqual(['Am7', 'Bm7♭5', 'Cmaj7', 'Dm7', 'Em7', 'Fmaj7', 'G7']);
+    const fSharp = new MusicalKey(6, 'major').seventhChords;
+    expect(fSharp[6].notes.map((note) => note.name)).toEqual(['E♯', 'G♯', 'B', 'D♯']);
+    expect(fSharp[4].notes.map((note) => note.name)).toEqual(['C♯', 'E♯', 'G♯', 'B']);
+  });
+  it('keeps the progression labels but uses seventh chords, including a V7 in harmonic minor', () => {
+    const key = new MusicalKey(0, 'minor');
+    const triads = Progression.forKey(key);
+    const sevenths = Progression.forKey(key, 'sevenths');
+    expect(sevenths.map((p) => p.label)).toEqual(triads.map((p) => p.label));
+    expect(sevenths.every((p) => p.chords.every((chord) => chord.notes.length === 4))).toBe(true);
+    expect(sevenths[3].chords.map((chord) => chord.name)).toEqual(['Am7', 'Dm7', 'E7']);
+  });
 });

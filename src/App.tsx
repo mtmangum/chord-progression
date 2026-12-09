@@ -13,7 +13,13 @@ export default function App() {
       <AppHeader />
       <KeyControls musicalKey={app.key} onKeyChange={app.changeKey} />
       <div className="workspace">
-        <ChordPalette musicalKey={app.key} selected={app.selection.chord} onInspect={app.inspect} />
+        <ChordPalette
+          musicalKey={app.key}
+          extension={app.extension}
+          selected={app.selection.chord}
+          onExtensionChange={app.changeExtension}
+          onInspect={app.inspect}
+        />
         <SelectedChord
           {...app.selection}
           position={app.position}

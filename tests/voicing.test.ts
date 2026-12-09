@@ -115,6 +115,56 @@ describe('progression guitar voicings', () => {
       }
     }
   });
+  it('voices every seventh chord in every inversion and position with the right bass', () => {
+    for (const mode of ['major', 'minor'] as const) {
+      for (let index = 0; index < MusicalKey.count; index++) {
+        for (const chord of new MusicalKey(index, mode).seventhChords) {
+          const tones = chord.notes.map((note) => note.pitchClass);
+          for (const region of ['auto', 'low', 'middle', 'high'] as const) {
+            for (const inversion of [0, 1, 2, 3] as const) {
+              const voicing = GuitarVoicing.forChord(chord, region, inversion);
+              const label = `${chord.name} ${region} inversion ${inversion}`;
+              expect(voicing.inversionOf(chord), label).toBe(inversion);
+              const sounded = new Set(voicing.midiNotes.map((note) => note % 12));
+              for (const tone of [tones[0], tones[1], tones[3]])
+                expect(sounded.has(tone), label).toBe(true);
+              for (const pitch of sounded) expect(tones, label).toContain(pitch);
+              expect(voicing.frets, label).toHaveLength(6);
+              for (const fret of voicing.frets.filter((fret) => fret > 0)) {
+                expect(fret, label).toBeGreaterThanOrEqual(voicing.baseFret);
+                expect(fret, label).toBeLessThan(voicing.baseFret + 4);
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+  it('uses familiar open shapes for common seventh chords', () => {
+    const chords = new MusicalKey(0, 'major').seventhChords;
+    const open = (index: number) => GuitarVoicing.forChord(chords[index]).frets.join();
+    expect(open(0)).toBe('-1,3,2,0,0,0');
+    expect(open(4)).toBe('3,2,0,0,0,1');
+    expect(open(5)).toBe('-1,0,2,0,1,0');
+  });
+  it('voices seventh-chord progressions in every key with a valid shape for each chord', () => {
+    for (const mode of ['major', 'minor'] as const) {
+      for (let index = 0; index < MusicalKey.count; index++) {
+        for (const region of ['auto', 'middle'] as const) {
+          for (const progression of VoicedProgression.forKey(
+            new MusicalKey(index, mode),
+            region,
+            'sevenths',
+          )) {
+            expect(progression.voicings).toHaveLength(progression.chords.length);
+            progression.chords.forEach((chord, i) =>
+              expect(progression.voicings[i].inversionOf(chord)).toBe(0),
+            );
+          }
+        }
+      }
+    }
+  });
   it('keeps the default open C shape for root position and moves the bass for inversions', () => {
     const chord = new MusicalKey(0, 'major').chords[0];
     expect(GuitarVoicing.forChord(chord, 'auto', 0).frets).toEqual([-1, 3, 2, 0, 1, 0]);

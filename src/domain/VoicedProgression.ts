@@ -1,4 +1,4 @@
-import { Progression, type Chord, type MusicalKey } from '../theory';
+import { Progression, type Chord, type Extension, type MusicalKey } from '../theory';
 import { GuitarVoicing, type FretboardPosition } from './GuitarVoicing';
 
 /** A theory-level progression paired with the guitar shapes chosen for its loop. */
@@ -22,8 +22,12 @@ export class VoicedProgression {
   get chords(): readonly Chord[] {
     return this.progression.chords;
   }
-  static forKey(key: MusicalKey, position: FretboardPosition = 'auto'): VoicedProgression[] {
-    return Progression.forKey(key).map(
+  static forKey(
+    key: MusicalKey,
+    position: FretboardPosition = 'auto',
+    extension: Extension = 'triads',
+  ): VoicedProgression[] {
+    return Progression.forKey(key, extension).map(
       (progression) => new VoicedProgression(progression, position),
     );
   }

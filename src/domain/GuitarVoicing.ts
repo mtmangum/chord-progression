@@ -9,13 +9,24 @@ export const fretboardPositions = [
 export type FretboardPosition = (typeof fretboardPositions)[number]['value'];
 const regions = { low: [1, 4], middle: [5, 8], high: [9, 15] } as const;
 
-/** Which chord tone sits in the bass: 0 = root, 1 = third, 2 = fifth. */
+/** Which chord tone sits in the bass: 0 = root, 1 = third, 2 = fifth, 3 = seventh. */
 export const inversions = [
   { value: 0, label: 'Root position', short: 'Root' },
   { value: 1, label: '1st inversion', short: '1st' },
   { value: 2, label: '2nd inversion', short: '2nd' },
+  { value: 3, label: '3rd inversion', short: '3rd' },
 ] as const;
 export type Inversion = (typeof inversions)[number]['value'];
+/** Contiguous string ranges [lowest, highest] used for seventh-chord voicings; other strings are muted. */
+const seventhStringRanges = [
+  [0, 5],
+  [1, 5],
+  [2, 5],
+  [0, 4],
+  [1, 4],
+] as const;
+/** Cap on candidates per chord when searching for a low-movement progression path. */
+const progressionCandidateLimit = 12;
 /** Adjacent string groups (indices into the tuning, low to high) used for inverted voicings. */
 const inversionStringSets = [
   [3, 4, 5],
@@ -50,6 +61,10 @@ export class GuitarVoicing {
   constructor(chord: Chord, frets?: readonly number[]) {
     if (frets) {
       this.frets = frets;
+      return;
+    }
+    if (chord.notes.length > 3) {
+      this.frets = GuitarVoicing.forChord(chord).frets;
       return;
     }
     const p = chord.root.pitchClass;
@@ -128,6 +143,58 @@ export class GuitarVoicing {
     return choices;
   }
 
+  private static readonly seventhCache = new Map<string, readonly GuitarVoicing[]>();
+
+  /**
+   * Playable voicings of a four-note chord with the requested tone in the bass. Every string in
+   * the range is sounded; the fifth may be left out of five- and six-string shapes.
+   */
+  private static seventhCandidates(chord: Chord, inversion: Inversion): readonly GuitarVoicing[] {
+    const tones = chord.notes.map((note) => note.pitchClass);
+    const cacheKey = `${tones.join()}|${inversion}`;
+    const cached = this.seventhCache.get(cacheKey);
+    if (cached) return cached;
+
+    const choices: GuitarVoicing[] = [];
+    for (const [lowest, highest] of seventhStringRanges) {
+      const count = highest - lowest + 1;
+      const required = count > 4 ? [tones[0], tones[1], tones[3]] : tones;
+      const options = Array.from({ length: count }, (_, i) =>
+        Array.from({ length: 18 }, (_, fret) => fret).filter((fret) =>
+          tones.includes((this.tuning[lowest + i] + fret) % 12),
+        ),
+      );
+      const walk = (index: number, picked: readonly number[], min: number, max: number) => {
+        if (index < count) {
+          for (const fret of options[index]) {
+            const nextMin = fret > 0 ? Math.min(min, fret) : min;
+            const nextMax = fret > 0 ? Math.max(max, fret) : max;
+            if (nextMax - nextMin > 3) continue;
+            walk(index + 1, [...picked, fret], nextMin, nextMax);
+          }
+          return;
+        }
+        if (max < 0 || (picked.includes(0) && max > 4)) return;
+        const pitches = picked.map((fret, i) => (this.tuning[lowest + i] + fret) % 12);
+        if (pitches[0] !== tones[inversion] || !required.every((tone) => pitches.includes(tone)))
+          return;
+        const barre = picked.flatMap((fret, i) => (fret === min ? [i] : []));
+        const fingers = picked.filter((fret) => fret > min).length + 1;
+        if (fingers > 4) return;
+        if (barre.length > 1 && picked.slice(barre[0], barre.at(-1)! + 1).includes(0)) return;
+        choices.push(
+          new GuitarVoicing(
+            chord,
+            this.tuning.map((_, string) => picked[string - lowest] ?? -1),
+          ),
+        );
+      };
+      walk(0, [], Infinity, -Infinity);
+    }
+    this.seventhCache.set(cacheKey, choices);
+    return choices;
+  }
+
   /** Fully sounded voicings on adjacent strings whose lowest note is the requested chord tone. */
   private static inversionCandidates(chord: Chord, inversion: Inversion): GuitarVoicing[] {
     const tones = chord.notes.map((note) => note.pitchClass);
@@ -162,11 +229,18 @@ export class GuitarVoicing {
     position: FretboardPosition = 'auto',
     inversion?: Inversion,
   ): readonly GuitarVoicing[] {
-    let choices = [new GuitarVoicing(chord), ...this.movableCandidates(chord)];
-    if (position !== 'auto') choices.push(...this.triadCandidates(chord));
-    if (inversion !== undefined) {
-      choices.push(...this.inversionCandidates(chord, inversion));
-      choices = choices.filter((choice) => choice.inversionOf(chord) === inversion);
+    const lastInversion = (chord.notes.length - 1) as Inversion;
+    if (inversion !== undefined) inversion = Math.min(inversion, lastInversion) as Inversion;
+    let choices: GuitarVoicing[];
+    if (chord.notes.length > 3) {
+      choices = [...this.seventhCandidates(chord, inversion ?? 0)];
+    } else {
+      choices = [new GuitarVoicing(chord), ...this.movableCandidates(chord)];
+      if (position !== 'auto') choices.push(...this.triadCandidates(chord));
+      if (inversion !== undefined) {
+        choices.push(...this.inversionCandidates(chord, inversion));
+        choices = choices.filter((choice) => choice.inversionOf(chord) === inversion);
+      }
     }
 
     const seen = new Set<string>();
@@ -191,12 +265,9 @@ export class GuitarVoicing {
     inversion?: Inversion,
   ): GuitarVoicing {
     if (position === 'auto') {
-      if (!inversion) return new GuitarVoicing(chord);
-      // Prefer low hand positions, then fuller voicings.
-      const cost = (choice: GuitarVoicing) =>
-        choice.effort - 0.05 * choice.frets.filter((fret) => fret >= 0).length;
+      if (!inversion && chord.notes.length === 3) return new GuitarVoicing(chord);
       return this.candidates(chord, 'auto', inversion).reduce((best, choice) =>
-        cost(choice) < cost(best) ? choice : best,
+        choice.openCost < best.openCost ? choice : best,
       );
     }
     const [low, high] = regions[position];
@@ -211,6 +282,11 @@ export class GuitarVoicing {
 
   private get handPosition(): number {
     return Math.min(...this.frets.filter((fret) => fret > 0));
+  }
+
+  /** Prefers low hand positions, then fuller voicings. */
+  private get openCost(): number {
+    return this.effort - 0.05 * this.frets.filter((fret) => fret >= 0).length;
   }
 
   private get effort(): number {
@@ -250,7 +326,13 @@ export class GuitarVoicing {
     position: FretboardPosition = 'auto',
   ): readonly GuitarVoicing[] {
     if (!chords.length) return [];
-    const candidates = chords.map((chord) => this.candidates(chord, position));
+    const candidates = chords.map((chord) => {
+      const choices = this.candidates(chord, position);
+      // Four-note chords have many shapes; the cheapest few keep the path search fast.
+      return choices.length > progressionCandidateLimit
+        ? [...choices].sort((a, b) => a.openCost - b.openCost).slice(0, progressionCandidateLimit)
+        : choices;
+    });
     let bestCost = Infinity;
     let bestVoicings: readonly GuitarVoicing[] = [];
 

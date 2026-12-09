@@ -31,8 +31,8 @@ Open the local URL printed by Vite, normally http://127.0.0.1:5173/.
 
 ## Features
 
-- Major and natural minor chords in 12 keys, with correctly spelled accidentals.
-- Auto, Low, Middle, and High position choices for exploring shapes across the fretboard, and root, 1st, or 2nd inversion for the selected chord.
+- Major and natural minor chords in 12 keys, with correctly spelled accidentals, as triads or diatonic seventh chords (maj7, m7, dominant 7, m7♭5).
+- Auto, Low, Middle, and High position choices for exploring shapes across the fretboard, and root, 1st, 2nd, or (for seventh chords) 3rd inversion for the selected chord.
 - Inversions shown as slash chords such as C/E, with the bass note marked on the diagram.
 - Standard-tuning guitar diagrams, chord notes, open strings, and muted strings. Progression shapes minimize movement around the fretboard, including the loop boundary.
 - Common progressions, including harmonic minor and Andalusian major-V variations, with one randomly selected song from three sourced examples per progression when the panel has enough width. Titles open song-specific YouTube searches; Analysis links provide the theory sources.

@@ -7,6 +7,7 @@ import {
 } from '../domain/GuitarVoicing';
 import type { Chord } from '../theory';
 import { ChordDiagram, ChordLegend } from './ChordDiagram';
+import { qualityLabels } from './qualityLabels';
 import { Segmented } from './Segmented';
 
 interface SelectedChordProps {
@@ -38,11 +39,11 @@ export function SelectedChord({
         <strong id="detail-title" className={inversion ? 'chord-title is-slash' : 'chord-title'}>
           {inversion ? `${chord.name}/${bass}` : chord.name}
         </strong>
-        <span className={`quality-tag ${chord.quality}`}>{chord.quality}</span>
+        <span className={`quality-tag ${chord.quality}`}>{qualityLabels[chord.quality]}</span>
       </div>
       <p className="chord-notes">{chord.notes.map((note) => note.name).join(' · ')}</p>
       <ChordDiagram chord={chord} voicing={voicing} />
-      <ChordLegend />
+      <ChordLegend seventh={chord.notes.length > 3} />
       <div className="voicing-controls">
         <div>
           <span className="control-label" aria-hidden="true">
@@ -61,7 +62,7 @@ export function SelectedChord({
           </span>
           <Segmented
             label="Inversion"
-            options={inversions}
+            options={inversions.slice(0, chord.notes.length)}
             value={inversion}
             onChange={onInversionChange}
           />

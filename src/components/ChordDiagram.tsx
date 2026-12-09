@@ -1,14 +1,15 @@
 import { GuitarVoicing } from '../domain/GuitarVoicing';
 import type { Chord } from '../theory';
 
-export type ChordTone = 'root' | 'third' | 'fifth';
-const toneLabels: Record<ChordTone, string> = { root: 'R', third: '3', fifth: '5' };
+export type ChordTone = 'root' | 'third' | 'fifth' | 'seventh';
+const toneLabels: Record<ChordTone, string> = { root: 'R', third: '3', fifth: '5', seventh: '7' };
 
 /** Chord tone for a note, from its semitone distance above the root. */
 function chordTone(semitones: number): ChordTone | undefined {
   if (semitones === 0) return 'root';
   if (semitones === 3 || semitones === 4) return 'third';
   if (semitones >= 6 && semitones <= 8) return 'fifth';
+  if (semitones >= 9 && semitones <= 11) return 'seventh';
   return undefined;
 }
 
@@ -23,11 +24,14 @@ function ChordDot({ cx, cy, tone }: { cx: number; cy: number; tone?: ChordTone }
   );
 }
 
-export function ChordLegend() {
+export function ChordLegend({ seventh = false }: { seventh?: boolean }) {
   return (
     <div className="chord-legend">
       <p className="hint tone-legend">
-        {(['root', 'third', 'fifth'] as const).map((tone) => (
+        {(seventh
+          ? (['root', 'third', 'fifth', 'seventh'] as const)
+          : (['root', 'third', 'fifth'] as const)
+        ).map((tone) => (
           <span key={tone}>
             <i className={`tone-dot tone-${tone}`} aria-hidden="true" />
             {toneLabels[tone]} {tone}

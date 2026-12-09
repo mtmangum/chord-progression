@@ -1,20 +1,41 @@
-import type { Chord, MusicalKey } from '../theory';
+import type { Chord, Extension, MusicalKey } from '../theory';
+import { qualityLabels } from './qualityLabels';
+import { Segmented } from './Segmented';
 
 interface ChordPaletteProps {
   musicalKey: MusicalKey;
+  extension: Extension;
   selected: Chord;
+  onExtensionChange: (extension: Extension) => void;
   onInspect: (chord: Chord) => void;
 }
 
-export function ChordPalette({ musicalKey, selected, onInspect }: ChordPaletteProps) {
+const extensions = [
+  { value: 'triads', label: 'Triads' },
+  { value: 'sevenths', label: '7ths' },
+] as const;
+
+export function ChordPalette({
+  musicalKey,
+  extension,
+  selected,
+  onExtensionChange,
+  onInspect,
+}: ChordPaletteProps) {
+  const chords = extension === 'triads' ? musicalKey.chords : musicalKey.seventhChords;
   return (
     <section className="panel chord-panel" aria-labelledby="key-title">
       <div className="section-heading">
         <h2 id="key-title">{musicalKey.name}</h2>
-        <span className="badge">7 diatonic chords</span>
+        <Segmented
+          label="Chord type"
+          options={extensions}
+          value={extension}
+          onChange={onExtensionChange}
+        />
       </div>
-      <div className="chords">
-        {musicalKey.chords.map((chord) => (
+      <div className={extension === 'triads' ? 'chords' : 'chords is-seventh'}>
+        {chords.map((chord) => (
           <button
             className={`chord ${chord.quality}`}
             key={chord.degree}
@@ -23,13 +44,15 @@ export function ChordPalette({ musicalKey, selected, onInspect }: ChordPalettePr
           >
             <span className="degree">{chord.degree}</span>
             <strong>{chord.name}</strong>
-            <span className="quality">
-              {chord.quality === 'diminished' ? 'Dim.' : chord.quality}
-            </span>
+            <span className="quality">{qualityLabels[chord.quality]}</span>
           </button>
         ))}
       </div>
-      <p className="hint">Uppercase = major · lowercase = minor · ° = diminished</p>
+      <p className="hint">
+        {extension === 'triads'
+          ? 'Uppercase = major · lowercase = minor · ° = diminished'
+          : 'Uppercase = major · lowercase = minor · ø = half-diminished'}
+      </p>
     </section>
   );
 }

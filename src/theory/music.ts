@@ -1,7 +1,10 @@
 /** Instrument-independent music theory. Must not import from outside src/theory. */
 
 export type Mode = 'major' | 'minor';
-export type Quality = 'major' | 'minor' | 'diminished';
+export type Triad = 'major' | 'minor' | 'diminished';
+export type Seventh = 'major7' | 'minor7' | 'dominant7' | 'halfDiminished' | 'diminished7';
+export type Quality = Triad | Seventh;
+export type Extension = 'triads' | 'sevenths';
 const letters = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const naturals = [0, 2, 4, 5, 7, 9, 11];
 const modulo = (value: number) => ((value % 12) + 12) % 12;
@@ -24,6 +27,82 @@ export class Note {
   }
 }
 
+/** Each chord tone as [letter steps above the root, semitones above the root]. */
+const chordShapes: Record<
+  Quality,
+  { suffix: string; tones: readonly (readonly [number, number])[] }
+> = {
+  major: {
+    suffix: '',
+    tones: [
+      [0, 0],
+      [2, 4],
+      [4, 7],
+    ],
+  },
+  minor: {
+    suffix: 'm',
+    tones: [
+      [0, 0],
+      [2, 3],
+      [4, 7],
+    ],
+  },
+  diminished: {
+    suffix: 'dim',
+    tones: [
+      [0, 0],
+      [2, 3],
+      [4, 6],
+    ],
+  },
+  major7: {
+    suffix: 'maj7',
+    tones: [
+      [0, 0],
+      [2, 4],
+      [4, 7],
+      [6, 11],
+    ],
+  },
+  minor7: {
+    suffix: 'm7',
+    tones: [
+      [0, 0],
+      [2, 3],
+      [4, 7],
+      [6, 10],
+    ],
+  },
+  dominant7: {
+    suffix: '7',
+    tones: [
+      [0, 0],
+      [2, 4],
+      [4, 7],
+      [6, 10],
+    ],
+  },
+  halfDiminished: {
+    suffix: 'm7♭5',
+    tones: [
+      [0, 0],
+      [2, 3],
+      [4, 6],
+      [6, 10],
+    ],
+  },
+  diminished7: {
+    suffix: 'dim7',
+    tones: [
+      [0, 0],
+      [2, 3],
+      [4, 6],
+      [6, 9],
+    ],
+  },
+};
+
 export class Chord {
   constructor(
     readonly root: Note,
@@ -31,14 +110,15 @@ export class Chord {
     readonly degree: string,
   ) {}
   get name(): string {
-    return this.root.name + { major: '', minor: 'm', diminished: 'dim' }[this.quality];
+    return this.root.name + chordShapes[this.quality].suffix;
   }
   get notes(): readonly Note[] {
-    return [
-      this.root,
-      this.root.interval(2, this.quality === 'major' ? 4 : 3),
-      this.root.interval(4, this.quality === 'diminished' ? 6 : 7),
-    ];
+    return chordShapes[this.quality].tones.map(([steps, semitones]) =>
+      steps === 0 ? this.root : this.root.interval(steps, semitones),
+    );
+  }
+  get isSeventh(): boolean {
+    return chordShapes[this.quality].tones.length === 4;
   }
 }
 
@@ -48,6 +128,14 @@ const minorIntervals = [0, 2, 3, 5, 7, 8, 10];
 const qualities: Record<Mode, Quality[]> = {
   major: ['major', 'minor', 'minor', 'major', 'major', 'minor', 'diminished'],
   minor: ['minor', 'diminished', 'major', 'minor', 'minor', 'major', 'major'],
+};
+const seventhQualities: Record<Mode, Seventh[]> = {
+  major: ['major7', 'minor7', 'minor7', 'major7', 'dominant7', 'minor7', 'halfDiminished'],
+  minor: ['minor7', 'halfDiminished', 'major7', 'minor7', 'minor7', 'major7', 'dominant7'],
+};
+const seventhDegrees: Record<Mode, string[]> = {
+  major: ['Imaj7', 'ii7', 'iii7', 'IVmaj7', 'V7', 'vi7', 'viiø7'],
+  minor: ['i7', 'iiø7', 'IIImaj7', 'iv7', 'v7', 'VImaj7', 'VII7'],
 };
 const degrees: Record<Mode, string[]> = {
   major: ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'],
@@ -73,9 +161,16 @@ export class MusicalKey {
     return this.root.name + (this.mode === 'minor' ? 'm' : '');
   }
   get chords(): readonly Chord[] {
+    return this.diatonic(qualities[this.mode], degrees[this.mode]);
+  }
+  /** The seven diatonic seventh chords, built by stacking thirds within the scale. */
+  get seventhChords(): readonly Chord[] {
+    return this.diatonic(seventhQualities[this.mode], seventhDegrees[this.mode]);
+  }
+  private diatonic(chordQualities: readonly Quality[], chordDegrees: readonly string[]) {
     return (this.mode === 'major' ? majorIntervals : minorIntervals).map(
       (interval, i) =>
-        new Chord(this.root.interval(i, interval), qualities[this.mode][i], degrees[this.mode][i]),
+        new Chord(this.root.interval(i, interval), chordQualities[i], chordDegrees[i]),
     );
   }
 }
@@ -121,14 +216,14 @@ export class Progression {
     readonly style: string,
     readonly chords: readonly Chord[],
   ) {}
-  static forKey(key: MusicalKey): Progression[] {
-    const chords = key.chords;
+  static forKey(key: MusicalKey, extension: Extension = 'triads'): Progression[] {
+    const sevenths = extension === 'sevenths';
+    const chords = sevenths ? key.seventhChords : key.chords;
     return progressionDefinitions[key.mode].map((definition, index) => {
       const sequence = definition.degrees.map((degree) => {
         const chord = chords[degree];
-        return definition.harmonicDominant && degree === 4
-          ? new Chord(chord.root, 'major', 'V')
-          : chord;
+        if (!definition.harmonicDominant || degree !== 4) return chord;
+        return new Chord(chord.root, sevenths ? 'dominant7' : 'major', sevenths ? 'V7' : 'V');
       });
       return new Progression(`progression-${index}`, definition.label, definition.style, sequence);
     });

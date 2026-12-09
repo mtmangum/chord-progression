@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { ProgressionsPanel } from '../src/components/ProgressionsPanel';
+import { ChordPalette } from '../src/components/ChordPalette';
 import { SelectedChord } from '../src/components/SelectedChord';
 import { GuitarVoicing } from '../src/domain/GuitarVoicing';
 import { VoicedProgression } from '../src/domain/VoicedProgression';
@@ -47,6 +48,33 @@ describe('application component contracts', () => {
     expect(markup.match(/class="playing"/g)).toHaveLength(1);
     expect(markup).toContain('aria-label="Find ');
     expect(markup).toContain('youtube.com/results?search_query=');
+  });
+
+  it('shows seventh chords and a 3rd inversion option when the palette is set to 7ths', () => {
+    const key = new MusicalKey(0, 'major');
+    const markup = renderToStaticMarkup(
+      <>
+        <ChordPalette
+          musicalKey={key}
+          extension="sevenths"
+          selected={key.seventhChords[0]}
+          onExtensionChange={vi.fn()}
+          onInspect={vi.fn()}
+        />
+        <SelectedChord
+          chord={key.seventhChords[0]}
+          voicing={GuitarVoicing.forChord(key.seventhChords[0])}
+          position="auto"
+          onPositionChange={vi.fn()}
+          onInversionChange={vi.fn()}
+          onHear={vi.fn()}
+        />
+      </>,
+    );
+    for (const name of ['Cmaj7', 'Dm7', 'G7', 'Bm7♭5']) expect(markup).toContain(`>${name}<`);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>7ths</);
+    expect(markup).toContain('>3rd<');
+    expect(markup).toContain('7 seventh');
   });
 
   it('renders the supplied high-position voicing instead of reconstructing a default shape', () => {

@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.25] - 2026-12-09
+
+### Added
+
+- Added a Triads / 7ths switch to the chord palette. In 7ths mode the key's seven diatonic chords become maj7, m7, dominant 7, and half-diminished (m7♭5) chords, and the common progressions use them too. Song examples still follow the underlying pattern.
+- Added seventh-chord voicings, a green 7th tone in the diagram and legend, and a 3rd inversion (seventh in the bass) for four-note chords.
+
+### Changed
+
+- The theory module now shares its seventh-chord model with the Arpeggio Atlas site.
+
 ## [1.0.24] - 2026-12-09
 
 ### Removed

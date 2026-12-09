@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { GuitarVoicing, type FretboardPosition, type Inversion } from '../domain/GuitarVoicing';
 import { VoicedProgression } from '../domain/VoicedProgression';
-import { MusicalKey, type Chord, type Mode } from '../theory';
+import { MusicalKey, type Chord, type Extension, type Mode } from '../theory';
 import { AudioEngine } from '../services/AudioEngine';
 import { ProgressionPlayer, type PlaybackStep } from '../services/ProgressionPlayer';
 
@@ -26,11 +26,17 @@ export function useChordExplorer() {
   const [player] = useState(() => new ProgressionPlayer(audio));
   const [mode, setMode] = useState<Mode>('major');
   const [keyIndex, setKeyIndex] = useState(0);
+  const [extension, setExtension] = useState<Extension>('triads');
   const [position, setPosition] = useState<FretboardPosition>('auto');
   const [tempo, setTempo] = useState(100);
   const key = useMemo(() => new MusicalKey(keyIndex, mode), [keyIndex, mode]);
-  const progressions = useMemo(() => VoicedProgression.forKey(key, position), [key, position]);
+  const progressions = useMemo(
+    () => VoicedProgression.forKey(key, position, extension),
+    [key, position, extension],
+  );
   const [selection, setSelection] = useState(() => selectChord(key.chords[0], position));
+  const chordsFor = (musicalKey: MusicalKey, type: Extension) =>
+    type === 'triads' ? musicalKey.chords : musicalKey.seventhChords;
   const [step, setStep] = useState<PlaybackStep | null>(null);
   const [error, setError] = useState('');
 
@@ -56,7 +62,9 @@ export function useChordExplorer() {
     stop();
     setKeyIndex(index);
     setMode(nextMode);
-    setSelection(selectChord(new MusicalKey(index, nextMode).chords[0], position, inversion));
+    setSelection(
+      selectChord(chordsFor(new MusicalKey(index, nextMode), extension)[0], position, inversion),
+    );
   };
 
   const onPlaybackStep = (next: PlaybackStep | null) => {
@@ -79,6 +87,17 @@ export function useChordExplorer() {
     setSelection(selectChord(selection.chord, next, inversion));
   };
 
+  const changeExtension = (next: Extension) => {
+    stop();
+    setExtension(next);
+    // Keep the same scale degree selected when the chords change type.
+    const degree = Math.max(
+      0,
+      chordsFor(key, extension).findIndex((chord) => chord.root.name === selection.chord.root.name),
+    );
+    setSelection(selectChord(chordsFor(key, next)[degree], position, inversion));
+  };
+
   const changeInversion = (next: Inversion) =>
     inspect(selection.chord, GuitarVoicing.forChord(selection.chord, position, next));
 
@@ -89,6 +108,7 @@ export function useChordExplorer() {
 
   return {
     key,
+    extension,
     progressions,
     position,
     tempo,
@@ -98,6 +118,7 @@ export function useChordExplorer() {
     inspect,
     changeKey,
     changePosition,
+    changeExtension,
     changeInversion,
     changeTempo,
     toggleProgression,
