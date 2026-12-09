@@ -65,4 +65,50 @@ describe('music theory and guitar voicings', () => {
     expect(sevenths.every((p) => p.chords.every((chord) => chord.notes.length === 4))).toBe(true);
     expect(sevenths[3].chords.map((chord) => chord.name)).toEqual(['Am7', 'Dm7', 'E7']);
   });
+  it('builds stacked-thirds ninth chords, with a flat ninth where the scale requires it', () => {
+    const names = (index: number, mode: 'major' | 'minor') =>
+      new MusicalKey(index, mode).ninthChords.map((chord) => chord.name);
+    expect(names(0, 'major')).toEqual(['Cmaj9', 'Dm9', 'Em7♭9', 'Fmaj9', 'G9', 'Am9', 'Bm7♭5♭9']);
+    expect(names(0, 'minor')).toEqual(['Am9', 'Bm7♭5♭9', 'Cmaj9', 'Dm9', 'Em7♭9', 'Fmaj9', 'G9']);
+    const chords = new MusicalKey(0, 'major').ninthChords;
+    expect(chords[4].notes.map((note) => note.name)).toEqual(['G', 'B', 'D', 'F', 'A']);
+    expect(chords[2].notes.map((note) => note.name)).toEqual(['E', 'G', 'B', 'D', 'F']);
+    expect(chords[2].roles).toEqual(['R', '3', '5', '7', '♭9']);
+  });
+  it('offers sus, augmented, added-ninth, and diminished-seventh variations on the right chords', () => {
+    const [c, dm, , , , , bdim] = new MusicalKey(0, 'major').chords;
+    const spell = (chord: Chord) => chord.notes.map((note) => note.name);
+    expect(c.variations).toEqual(['sus2', 'sus4', 'augmented', 'add9']);
+    expect(c.withQuality('sus2').name).toBe('Csus2');
+    expect(spell(c.withQuality('sus2'))).toEqual(['C', 'D', 'G']);
+    expect(spell(c.withQuality('sus4'))).toEqual(['C', 'F', 'G']);
+    expect(c.withQuality('augmented').name).toBe('Caug');
+    expect(spell(c.withQuality('augmented'))).toEqual(['C', 'E', 'G♯']);
+    expect(spell(c.withQuality('add9'))).toEqual(['C', 'E', 'G', 'D']);
+    expect(dm.variations).toEqual(['sus2', 'sus4', 'minorAdd9']);
+    expect(dm.withQuality('minorAdd9').name).toBe('Dmadd9');
+    expect(bdim.variations).toEqual(['diminished7']);
+    expect(spell(bdim.withQuality('diminished7'))).toEqual(['B', 'D', 'F', 'A♭']);
+    expect(new MusicalKey(0, 'major').seventhChords[0].variations).toEqual([]);
+    expect(c.withQuality('major')).toBe(c);
+  });
+  it('spells every variation and ninth chord in every key', () => {
+    for (const mode of ['major', 'minor'] as const) {
+      for (let index = 0; index < MusicalKey.count; index++) {
+        const key = new MusicalKey(index, mode);
+        for (const chord of [...key.chords, ...key.seventhChords, ...key.ninthChords]) {
+          for (const variant of [chord, ...chord.variations.map((q) => chord.withQuality(q))]) {
+            expect(variant.notes).toHaveLength(variant.roles.length);
+            expect(new Set(variant.notes.map((note) => note.pitchClass)).size).toBe(
+              variant.notes.length,
+            );
+          }
+        }
+      }
+    }
+  });
+  it('uses a dominant ninth for the harmonic minor dominant in ninth mode', () => {
+    const progression = Progression.forKey(new MusicalKey(0, 'minor'), 'ninths')[3];
+    expect(progression.chords.map((chord) => chord.name)).toEqual(['Am9', 'Dm9', 'E9']);
+  });
 });

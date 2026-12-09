@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here.
 
+## [1.0.26] - 2026-12-09
+
+### Added
+
+- Added a 9ths option to the chord palette: the key's diatonic ninth chords (maj9, m9, 9), stacked in thirds, so the iii and vii chords carry a flat ninth (Em7♭9, Bm7♭5♭9). The common progressions follow it, with a dominant 9 for the harmonic minor V.
+- Added a Variation menu to the selected chord: sus2, sus4, augmented, and add9 on triads, and dim7 on diminished and half-diminished chords. It appears only for chords that have variations and resets when you pick another chord.
+- The diagram and legend now label each tone by its role (R, 2, 3, 4, 5, 7, 9, ♭9), color ninths purple, and list only the tones the shown voicing sounds.
+
+### Changed
+
+- Chord quality labels are written out directly instead of being force-capitalized.
+- The theory module gained ninth and colored-triad qualities, so it now goes beyond the version shared with Arpeggio Atlas.
+
 ## [1.0.25] - 2026-12-09
 
 ### Added

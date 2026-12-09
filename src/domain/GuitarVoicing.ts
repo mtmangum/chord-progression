@@ -9,7 +9,7 @@ export const fretboardPositions = [
 export type FretboardPosition = (typeof fretboardPositions)[number]['value'];
 const regions = { low: [1, 4], middle: [5, 8], high: [9, 15] } as const;
 
-/** Which chord tone sits in the bass: 0 = root, 1 = third, 2 = fifth, 3 = seventh. */
+/** Which chord tone sits in the bass: 0 = root, 1 = third (or suspension), 2 = fifth, 3 = seventh. */
 export const inversions = [
   { value: 0, label: 'Root position', short: 'Root' },
   { value: 1, label: '1st inversion', short: '1st' },
@@ -17,8 +17,8 @@ export const inversions = [
   { value: 3, label: '3rd inversion', short: '3rd' },
 ] as const;
 export type Inversion = (typeof inversions)[number]['value'];
-/** Contiguous string ranges [lowest, highest] used for seventh-chord voicings; other strings are muted. */
-const seventhStringRanges = [
+/** Contiguous string ranges [lowest, highest] used for generated voicings; other strings are muted. */
+const generatedStringRanges = [
   [0, 5],
   [1, 5],
   [2, 5],
@@ -63,7 +63,7 @@ export class GuitarVoicing {
       this.frets = frets;
       return;
     }
-    if (chord.notes.length > 3) {
+    if (!chord.isStandardTriad) {
       this.frets = GuitarVoicing.forChord(chord).frets;
       return;
     }
@@ -143,22 +143,29 @@ export class GuitarVoicing {
     return choices;
   }
 
-  private static readonly seventhCache = new Map<string, readonly GuitarVoicing[]>();
+  private static readonly generatedCache = new Map<string, readonly GuitarVoicing[]>();
 
   /**
-   * Playable voicings of a four-note chord with the requested tone in the bass. Every string in
-   * the range is sounded; the fifth may be left out of five- and six-string shapes.
+   * Playable voicings with the requested tone in the bass, for chords without dedicated shapes
+   * (sevenths, ninths, suspended, augmented, added-ninth). Every string in the range is sounded;
+   * the fifth may be left out where the chord has four or more notes and the shape is large enough.
    */
-  private static seventhCandidates(chord: Chord, inversion: Inversion): readonly GuitarVoicing[] {
+  private static generatedCandidates(chord: Chord, inversion: Inversion): readonly GuitarVoicing[] {
     const tones = chord.notes.map((note) => note.pitchClass);
-    const cacheKey = `${tones.join()}|${inversion}`;
-    const cached = this.seventhCache.get(cacheKey);
+    const fifth = chord.roles.indexOf('5');
+    const cacheKey = `${tones.join()}|${fifth}|${inversion}`;
+    const cached = this.generatedCache.get(cacheKey);
     if (cached) return cached;
 
     const choices: GuitarVoicing[] = [];
-    for (const [lowest, highest] of seventhStringRanges) {
+    for (const [lowest, highest] of generatedStringRanges) {
       const count = highest - lowest + 1;
-      const required = count > 4 ? [tones[0], tones[1], tones[3]] : tones;
+      const mayDropFifth = fifth >= 0 && tones.length >= 4 && (count > 4 || tones.length >= 5);
+      // Ninth chords are usually voiced without the fifth, and without the root when it isn't the bass.
+      const mayDropRoot = tones.length >= 5 && inversion !== 0;
+      const required = tones.filter(
+        (_, i) => !(mayDropFifth && i === fifth) && !(mayDropRoot && i === 0),
+      );
       const options = Array.from({ length: count }, (_, i) =>
         Array.from({ length: 18 }, (_, fret) => fret).filter((fret) =>
           tones.includes((this.tuning[lowest + i] + fret) % 12),
@@ -191,7 +198,7 @@ export class GuitarVoicing {
       };
       walk(0, [], Infinity, -Infinity);
     }
-    this.seventhCache.set(cacheKey, choices);
+    this.generatedCache.set(cacheKey, choices);
     return choices;
   }
 
@@ -229,11 +236,11 @@ export class GuitarVoicing {
     position: FretboardPosition = 'auto',
     inversion?: Inversion,
   ): readonly GuitarVoicing[] {
-    const lastInversion = (chord.notes.length - 1) as Inversion;
-    if (inversion !== undefined) inversion = Math.min(inversion, lastInversion) as Inversion;
+    if (inversion !== undefined)
+      inversion = Math.min(inversion, chord.notes.length - 1, 3) as Inversion;
     let choices: GuitarVoicing[];
-    if (chord.notes.length > 3) {
-      choices = [...this.seventhCandidates(chord, inversion ?? 0)];
+    if (!chord.isStandardTriad) {
+      choices = [...this.generatedCandidates(chord, inversion ?? 0)];
     } else {
       choices = [new GuitarVoicing(chord), ...this.movableCandidates(chord)];
       if (position !== 'auto') choices.push(...this.triadCandidates(chord));
@@ -265,7 +272,7 @@ export class GuitarVoicing {
     inversion?: Inversion,
   ): GuitarVoicing {
     if (position === 'auto') {
-      if (!inversion && chord.notes.length === 3) return new GuitarVoicing(chord);
+      if (!inversion && chord.isStandardTriad) return new GuitarVoicing(chord);
       return this.candidates(chord, 'auto', inversion).reduce((best, choice) =>
         choice.openCost < best.openCost ? choice : best,
       );

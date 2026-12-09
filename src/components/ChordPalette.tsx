@@ -13,6 +13,7 @@ interface ChordPaletteProps {
 const extensions = [
   { value: 'triads', label: 'Triads' },
   { value: 'sevenths', label: '7ths' },
+  { value: 'ninths', label: '9ths' },
 ] as const;
 
 export function ChordPalette({
@@ -22,7 +23,7 @@ export function ChordPalette({
   onExtensionChange,
   onInspect,
 }: ChordPaletteProps) {
-  const chords = extension === 'triads' ? musicalKey.chords : musicalKey.seventhChords;
+  const chords = musicalKey.chordsFor(extension);
   return (
     <section className="panel chord-panel" aria-labelledby="key-title">
       <div className="section-heading">
@@ -39,11 +40,11 @@ export function ChordPalette({
           <button
             className={`chord ${chord.quality}`}
             key={chord.degree}
-            aria-pressed={chord.name === selected.name}
+            aria-pressed={chord.root.name === selected.root.name}
             onClick={() => onInspect(chord)}
           >
             <span className="degree">{chord.degree}</span>
-            <strong>{chord.name}</strong>
+            <strong className={chord.name.length > 6 ? 'is-long' : undefined}>{chord.name}</strong>
             <span className="quality">{qualityLabels[chord.quality]}</span>
           </button>
         ))}

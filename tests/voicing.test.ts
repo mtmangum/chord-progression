@@ -140,6 +140,44 @@ describe('progression guitar voicings', () => {
       }
     }
   });
+  it('voices ninths, suspensions, augmented, added-ninth and diminished-seventh chords', () => {
+    for (const mode of ['major', 'minor'] as const) {
+      for (let index = 0; index < MusicalKey.count; index++) {
+        const key = new MusicalKey(index, mode);
+        const chords = [
+          ...key.ninthChords,
+          ...key.chords.flatMap((chord) => chord.variations.map((q) => chord.withQuality(q))),
+          ...key.seventhChords.flatMap((chord) =>
+            chord.variations.map((q) => chord.withQuality(q)),
+          ),
+        ];
+        for (const chord of chords) {
+          const tones = chord.notes.map((note) => note.pitchClass);
+          for (const region of ['auto', 'low', 'middle', 'high'] as const) {
+            for (const inversion of [0, 1, 2, 3] as const) {
+              if (inversion >= chord.notes.length) continue;
+              const voicing = GuitarVoicing.forChord(chord, region, inversion);
+              const label = `${chord.name} ${region} inversion ${inversion}`;
+              expect(voicing.inversionOf(chord), label).toBe(inversion);
+              const sounded = new Set(voicing.midiNotes.map((note) => note % 12));
+              for (const pitch of sounded) expect(tones, label).toContain(pitch);
+              // Only the fifth (and, off the bass, the root of a ninth chord) may be left out.
+              const needed = tones.filter(
+                (_, i) =>
+                  chord.roles[i] !== '5' && (i > 0 || inversion === 0 || chord.notes.length < 5),
+              );
+              for (const tone of chord.notes.length < 4 ? tones : needed)
+                expect(sounded.has(tone), label).toBe(true);
+              for (const fret of voicing.frets.filter((fret) => fret > 0)) {
+                expect(fret, label).toBeGreaterThanOrEqual(voicing.baseFret);
+                expect(fret, label).toBeLessThan(voicing.baseFret + 4);
+              }
+            }
+          }
+        }
+      }
+    }
+  });
   it('uses familiar open shapes for common seventh chords', () => {
     const chords = new MusicalKey(0, 'major').seventhChords;
     const open = (index: number) => GuitarVoicing.forChord(chords[index]).frets.join();

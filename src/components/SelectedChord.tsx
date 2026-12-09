@@ -5,26 +5,36 @@ import {
   type Inversion,
   inversions,
 } from '../domain/GuitarVoicing';
-import type { Chord } from '../theory';
+import type { Chord, Quality } from '../theory';
 import { ChordDiagram, ChordLegend } from './ChordDiagram';
 import { qualityLabels } from './qualityLabels';
 import { Segmented } from './Segmented';
 
 interface SelectedChordProps {
   chord: Chord;
+  /** The chord before any variation; its variations fill the Variation menu. */
+  base: Chord;
   voicing: GuitarVoicing;
   position: FretboardPosition;
   onPositionChange: (position: FretboardPosition) => void;
   onInversionChange: (inversion: Inversion) => void;
+  onVariationChange: (quality: Quality) => void;
   onHear: () => void;
 }
 
+const variationLabels: Partial<Record<Quality, string>> = {
+  augmented: 'Augmented',
+  minorAdd9: 'add9',
+};
+
 export function SelectedChord({
   chord,
+  base,
   voicing,
   position,
   onPositionChange,
   onInversionChange,
+  onVariationChange,
   onHear,
 }: SelectedChordProps) {
   const inversion = voicing.inversionOf(chord);
@@ -43,8 +53,26 @@ export function SelectedChord({
       </div>
       <p className="chord-notes">{chord.notes.map((note) => note.name).join(' · ')}</p>
       <ChordDiagram chord={chord} voicing={voicing} />
-      <ChordLegend seventh={chord.notes.length > 3} />
+      <ChordLegend chord={chord} voicing={voicing} />
       <div className="voicing-controls">
+        {base.variations.length > 0 && (
+          <div>
+            <label className="control-label" htmlFor="chord-variation">
+              Variation
+            </label>
+            <select
+              id="chord-variation"
+              value={chord.quality}
+              onChange={(event) => onVariationChange(event.target.value as Quality)}
+            >
+              {[base.quality, ...base.variations].map((quality, index) => (
+                <option key={quality} value={quality}>
+                  {index === 0 ? 'Standard' : (variationLabels[quality] ?? qualityLabels[quality])}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <div>
           <span className="control-label" aria-hidden="true">
             Position
@@ -62,7 +90,7 @@ export function SelectedChord({
           </span>
           <Segmented
             label="Inversion"
-            options={inversions.slice(0, chord.notes.length)}
+            options={inversions.slice(0, Math.min(chord.notes.length, inversions.length))}
             value={inversion}
             onChange={onInversionChange}
           />

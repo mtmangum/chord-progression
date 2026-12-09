@@ -6,7 +6,7 @@ import { ChordPalette } from '../src/components/ChordPalette';
 import { SelectedChord } from '../src/components/SelectedChord';
 import { GuitarVoicing } from '../src/domain/GuitarVoicing';
 import { VoicedProgression } from '../src/domain/VoicedProgression';
-import { MusicalKey } from '../src/theory';
+import { MusicalKey, type Chord } from '../src/theory';
 
 describe('application component contracts', () => {
   it('keeps the chord palette, selected chord, and progressions in reading order', () => {
@@ -63,10 +63,12 @@ describe('application component contracts', () => {
         />
         <SelectedChord
           chord={key.seventhChords[0]}
+          base={key.seventhChords[0]}
           voicing={GuitarVoicing.forChord(key.seventhChords[0])}
           position="auto"
           onPositionChange={vi.fn()}
           onInversionChange={vi.fn()}
+          onVariationChange={vi.fn()}
           onHear={vi.fn()}
         />
       </>,
@@ -77,16 +79,58 @@ describe('application component contracts', () => {
     expect(markup).toContain('7 seventh');
   });
 
+  it('offers a Variation menu only for chords that have variations', () => {
+    const key = new MusicalKey(0, 'major');
+    const render = (chord: Chord, base = chord) =>
+      renderToStaticMarkup(
+        <SelectedChord
+          chord={chord}
+          base={base}
+          voicing={GuitarVoicing.forChord(chord)}
+          position="auto"
+          onPositionChange={vi.fn()}
+          onInversionChange={vi.fn()}
+          onVariationChange={vi.fn()}
+          onHear={vi.fn()}
+        />,
+      );
+    const c = key.chords[0];
+    const sus = render(c.withQuality('sus4'), c);
+    expect(sus).toContain('id="chord-variation"');
+    expect(sus).toContain('<option value="sus4" selected="">Sus4</option>');
+    expect(sus).toContain('<option value="major">Standard</option>');
+    expect(sus).toContain('>Csus4<');
+    expect(sus).toContain('4 fourth');
+    expect(render(key.seventhChords[0])).not.toContain('chord-variation');
+  });
+
+  it('shows ninth chords in the palette with a 9ths switch', () => {
+    const key = new MusicalKey(0, 'major');
+    const markup = renderToStaticMarkup(
+      <ChordPalette
+        musicalKey={key}
+        extension="ninths"
+        selected={key.ninthChords[4]}
+        onExtensionChange={vi.fn()}
+        onInspect={vi.fn()}
+      />,
+    );
+    for (const name of ['Cmaj9', 'Dm9', 'Em7♭9', 'G9']) expect(markup).toContain(`>${name}<`);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>9ths</);
+  });
+
   it('renders the supplied high-position voicing instead of reconstructing a default shape', () => {
     const chord = new MusicalKey(0, 'major').chords[0];
     const voicing = GuitarVoicing.forChord(chord, 'high');
     const markup = renderToStaticMarkup(
       <SelectedChord
         chord={chord}
+        base={chord}
         voicing={voicing}
         position="high"
         onPositionChange={vi.fn()}
         onInversionChange={vi.fn()}
+        onVariationChange={vi.fn()}
         onHear={vi.fn()}
       />,
     );

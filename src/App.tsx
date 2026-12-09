@@ -25,6 +25,7 @@ export default function App() {
           position={app.position}
           onPositionChange={app.changePosition}
           onInversionChange={app.changeInversion}
+          onVariationChange={app.changeVariation}
           onHear={app.hearSelected}
         />
         <ProgressionsPanel

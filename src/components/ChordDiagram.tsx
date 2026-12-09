@@ -1,40 +1,51 @@
 import { GuitarVoicing } from '../domain/GuitarVoicing';
 import type { Chord } from '../theory';
 
-export type ChordTone = 'root' | 'third' | 'fifth' | 'seventh';
-const toneLabels: Record<ChordTone, string> = { root: 'R', third: '3', fifth: '5', seventh: '7' };
+export type ChordTone = 'root' | 'third' | 'fifth' | 'seventh' | 'ninth';
+/** Suspended tones take the third's color; both ninths share one. */
+const roleTones: Record<string, ChordTone> = {
+  R: 'root',
+  '2': 'third',
+  '3': 'third',
+  '4': 'third',
+  '5': 'fifth',
+  '7': 'seventh',
+  '9': 'ninth',
+  '♭9': 'ninth',
+};
+const roleNames: Record<string, string> = {
+  R: 'root',
+  '2': 'second',
+  '3': 'third',
+  '4': 'fourth',
+  '5': 'fifth',
+  '7': 'seventh',
+  '9': 'ninth',
+  '♭9': 'flat ninth',
+};
 
-/** Chord tone for a note, from its semitone distance above the root. */
-function chordTone(semitones: number): ChordTone | undefined {
-  if (semitones === 0) return 'root';
-  if (semitones === 3 || semitones === 4) return 'third';
-  if (semitones >= 6 && semitones <= 8) return 'fifth';
-  if (semitones >= 9 && semitones <= 11) return 'seventh';
-  return undefined;
-}
-
-function ChordDot({ cx, cy, tone }: { cx: number; cy: number; tone?: ChordTone }) {
+function ChordDot({ cx, cy, role }: { cx: number; cy: number; role?: string }) {
   return (
     <>
-      <circle className={tone && `tone-${tone}`} cx={cx} cy={cy} r="11" />
+      <circle className={role && `tone-${roleTones[role]}`} cx={cx} cy={cy} r="11" />
       <text className="tone" x={cx} y={cy} textAnchor="middle" dominantBaseline="central">
-        {tone && toneLabels[tone]}
+        {role}
       </text>
     </>
   );
 }
 
-export function ChordLegend({ seventh = false }: { seventh?: boolean }) {
+/** Legend for the tones the shown voicing actually sounds. */
+export function ChordLegend({ chord, voicing }: { chord: Chord; voicing: GuitarVoicing }) {
+  const sounded = new Set(voicing.midiNotes.map((note) => note % 12));
+  const roles = chord.roles.filter((_, i) => sounded.has(chord.notes[i].pitchClass));
   return (
     <div className="chord-legend">
       <p className="hint tone-legend">
-        {(seventh
-          ? (['root', 'third', 'fifth', 'seventh'] as const)
-          : (['root', 'third', 'fifth'] as const)
-        ).map((tone) => (
-          <span key={tone}>
-            <i className={`tone-dot tone-${tone}`} aria-hidden="true" />
-            {toneLabels[tone]} {tone}
+        {roles.map((role) => (
+          <span key={role}>
+            <i className={`tone-dot tone-${roleTones[role]}`} aria-hidden="true" />
+            {role} {roleNames[role]}
           </span>
         ))}
       </p>
@@ -85,9 +96,13 @@ export function ChordDiagram({
             <ChordDot
               cx={40 + i * 24}
               cy={35 + (fret - base + 0.5) * 27}
-              tone={chordTone(
-                (((GuitarVoicing.tuning[i] + fret - chord.root.pitchClass) % 12) + 12) % 12,
-              )}
+              role={
+                chord.roles[
+                  chord.notes.findIndex(
+                    (note) => note.pitchClass === (GuitarVoicing.tuning[i] + fret) % 12,
+                  )
+                ]
+              }
             />
           )}
           <text x={40 + i * 24} y="166" textAnchor="middle">
