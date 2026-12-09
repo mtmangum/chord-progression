@@ -36,6 +36,12 @@ export default function App() {
           {app.error}
         </p>
       )}
+      <footer className="site-footer">
+        <span>Chord Atlas · Guitar chord reference</span>
+        <a href="https://github.com/mtmangum/chord-progression" target="_blank" rel="noreferrer">
+          Source on GitHub<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </footer>
       <div className="sr-only" role="status" aria-live="polite">
         {app.step ? `Playing ${app.selection.chord.name}, chord ${app.step.index + 1}` : ''}
       </div>
