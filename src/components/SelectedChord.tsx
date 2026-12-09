@@ -1,6 +1,6 @@
 import { fretboardPositions, type FretboardPosition, GuitarVoicing } from '../domain/GuitarVoicing';
 import type { Chord } from '../domain/music';
-import { ChordDiagram } from './ChordDiagram';
+import { ChordDiagram, ChordLegend } from './ChordDiagram';
 
 interface SelectedChordProps {
   chord: Chord;
@@ -52,6 +52,7 @@ export function SelectedChord({
       <p className="hint">
         ○ Open string <span>× Muted string</span>
       </p>
+      <ChordLegend />
       {alternatives.length > 0 && (
         <div className="alternate-voicings">
           <h3>Other voicings</h3>

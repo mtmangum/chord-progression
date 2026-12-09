@@ -1,5 +1,41 @@
 import { GuitarVoicing } from '../domain/GuitarVoicing';
 import type { Chord } from '../domain/music';
+
+export type ChordTone = 'root' | 'third' | 'fifth';
+const toneLabels: Record<ChordTone, string> = { root: 'R', third: '3', fifth: '5' };
+
+/** Chord tone for a note, from its semitone distance above the root. */
+function chordTone(semitones: number): ChordTone | undefined {
+  if (semitones === 0) return 'root';
+  if (semitones === 3 || semitones === 4) return 'third';
+  if (semitones >= 6 && semitones <= 8) return 'fifth';
+  return undefined;
+}
+
+function ChordDot({ cx, cy, tone }: { cx: number; cy: number; tone?: ChordTone }) {
+  return (
+    <>
+      <circle className={tone && `tone-${tone}`} cx={cx} cy={cy} r="11" />
+      <text className="tone" x={cx} y={cy} textAnchor="middle" dominantBaseline="central">
+        {tone && toneLabels[tone]}
+      </text>
+    </>
+  );
+}
+
+export function ChordLegend() {
+  return (
+    <p className="hint tone-legend">
+      {(['root', 'third', 'fifth'] as const).map((tone) => (
+        <span key={tone}>
+          <i className={`tone-dot tone-${tone}`} aria-hidden="true" />
+          {toneLabels[tone]} {tone}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 export function ChordDiagram({
   chord,
   voicing = new GuitarVoicing(chord),
@@ -33,7 +69,13 @@ export function ChordDiagram({
               {fret < 0 ? '×' : '○'}
             </text>
           ) : (
-            <circle cx={40 + i * 24} cy={35 + (fret - base + 0.5) * 27} r="8" />
+            <ChordDot
+              cx={40 + i * 24}
+              cy={35 + (fret - base + 0.5) * 27}
+              tone={chordTone(
+                (((GuitarVoicing.tuning[i] + fret - chord.root.pitchClass) % 12) + 12) % 12,
+              )}
+            />
           )}
           <text x={40 + i * 24} y="166" textAnchor="middle">
             {['E', 'A', 'D', 'G', 'B', 'E'][i]}

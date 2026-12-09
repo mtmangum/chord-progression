@@ -450,7 +450,7 @@ h2 {
   text-align: center;
 }
 .detail > .diagram {
-  width: 155px;
+  width: 175px;
   flex-shrink: 0;
 }
 .eyebrow {
@@ -502,6 +502,51 @@ h2 {
 .diagram text {
   font: 14px system-ui;
   fill: var(--muted);
+}
+.diagram text.tone {
+  font: 700 12px system-ui;
+  fill: #14171a;
+  pointer-events: none;
+}
+/* Chord-tone colors are fixed across themes; the letters carry the meaning too. */
+.diagram circle {
+  stroke: rgb(0 0 0 / 0.35);
+}
+.diagram circle.tone-root {
+  fill: #f0706a;
+}
+.diagram circle.tone-third {
+  fill: #f2b84b;
+}
+.diagram circle.tone-fifth {
+  fill: #62b6f2;
+}
+.tone-dot.tone-root {
+  background: #f0706a;
+}
+.tone-dot.tone-third {
+  background: #f2b84b;
+}
+.tone-dot.tone-fifth {
+  background: #62b6f2;
+}
+.tone-legend {
+  display: flex;
+  justify-content: center;
+  gap: 4px 12px;
+}
+.detail .tone-legend span {
+  margin-left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tone-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgb(0 0 0 / 0.35);
+  border-radius: 50%;
 }
 .fret-values {
   font-family: monospace;
